@@ -7,6 +7,19 @@ import com.annie.p3.rental_api.entity.Rental;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Mapping d’une annonce
+ *
+ * @param id
+ * @param name
+ * @param surface
+ * @param price
+ * @param picture URL de l’image
+ * @param description
+ * @param ownerId identifiant du propriétaire
+ * @param createdAt
+ * @param updatedAt
+ */
 public record RentalResponse(
         Integer id,
         String name,
