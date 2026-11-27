@@ -2,7 +2,6 @@ package com.annie.p3.rental_api.controller;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,35 +10,30 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.annie.p3.rental_api.dto.RentalResponse;
-import com.annie.p3.rental_api.entity.Rental;
-import com.annie.p3.rental_api.repository.RentalRepository;
+import com.annie.p3.rental_api.service.RentalService;
 
+/**
+ * 
+ */
 @RestController
 @RequestMapping("/api/rentals")
 public class RentalController {
 
-    private final RentalRepository rentalRepository;
+    private final RentalService rentalService;
 
-    public RentalController(RentalRepository rentalRepository) {
-        this.rentalRepository = rentalRepository;
+    public RentalController(RentalService rentalService) {
+        this.rentalService = rentalService;
     }
 
     // Liste des annonces
     @GetMapping
     public Map<String, List<RentalResponse>> listRentals() {
-        List<RentalResponse> rentals = rentalRepository.findAll().stream()
-                .map(RentalResponse::from)
-                .toList();
-        return Map.of("rentals", rentals);
+        return Map.of("rentals", rentalService.findAll());
     }
-    
+
     // Détail d'une annonce
- 	@GetMapping("/{id}")
- 	public ResponseEntity<?> getOne(@PathVariable("id") Integer id) {
-
- 		Optional<Rental> rental = rentalRepository.findById(id);
- 		// renvoie 200 ou 404
- 		return ResponseEntity.of(rental.map(RentalResponse::from));
-
- 	}
+    @GetMapping("/{id}")
+    public ResponseEntity<RentalResponse> getOne(@PathVariable("id") Integer id) {
+        return ResponseEntity.of(rentalService.findById(id));
+    }
 }
