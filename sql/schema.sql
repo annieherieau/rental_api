@@ -5,7 +5,7 @@ USE `chatop_db`;
 
 CREATE TABLE `USERS` (
     `id` INTEGER PRIMARY KEY AUTO_INCREMENT,
-    `email` VARCHAR(255) NOT NULL,
+    `email` VARCHAR(255) NOT NULL UNIQUE,
     `name` VARCHAR(255) NOT NULL,
     `password` VARCHAR(255) NOT NULL,
     `created_at` TIMESTAMP,
