@@ -62,6 +62,26 @@ public class RentalEntity {
 	private Instant updatedAt;
 
 	/**
+	 * Construit une nouvelle annonce à enregistrer.
+	 *
+	 * @param name nom de l’annonce
+	 * @param surface surface du logement
+	 * @param price prix de la location
+	 * @param picture URL de l’image
+	 * @param description description du logement
+	 * @param ownerId identifiant du propriétaire
+	 */
+	public RentalEntity(String name, BigDecimal surface, BigDecimal price, String picture,
+			String description, Integer ownerId) {
+		this.name = name;
+		this.surface = surface;
+		this.price = price;
+		this.picture = picture;
+		this.description = description;
+		this.ownerId = ownerId;
+	}
+
+	/**
 	 * Modifie les informations de l’annonce et actualise sa date de modification.
 	 *
 	 * @param name        nouveau nom de l’annonce

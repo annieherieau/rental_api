@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.entity.RentalEntity;
@@ -61,12 +62,13 @@ public class RentalService {
 	/**
 	 * Enregistre une annonce après avoir initialisé ses dates de création et de modification.
 	 *
-	 * @param rental annonce à créer
+	 * @param request données de l’annonce à créer
 	 * @return {@code true} si l’enregistrement réussit, {@code false} en cas
 	 *         d’exception
 	 */
-	public boolean create(RentalEntity rental) {
+	public boolean create(RentalCreateRequest request) {
 		try {
+			RentalEntity rental = rentalMapper.toEntity(request);
 			rental.updateTimestamps();
 			rentalRepository.save(rental);
 			return true;

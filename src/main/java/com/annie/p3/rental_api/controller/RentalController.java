@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.annie.p3.rental_api.dto.MessageResponse;
+import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
-import com.annie.p3.rental_api.entity.RentalEntity;
 import com.annie.p3.rental_api.service.RentalService;
 
 import jakarta.validation.Valid;
@@ -72,14 +72,14 @@ public class RentalController {
 	/**
 	 * Crée une annonce pour {@code POST /api/rentals}.
 	 *
-	 * @param rental annonce à enregistrer
+	 * @param request données de l’annonce à enregistrer
 	 * @return statut 200 avec un message de confirmation ou 500 si la sauvegarde
 	 *         échoue
 	 */
 	@PostMapping
-	public ResponseEntity<MessageResponse> create(@Valid @RequestBody RentalEntity rental) {
+	public ResponseEntity<MessageResponse> create(@Valid @RequestBody RentalCreateRequest request) {
 
-		if (!rentalService.create(rental)) {
+		if (!rentalService.create(request)) {
 			// statut 500
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new MessageResponse("Rental creation failed"));
