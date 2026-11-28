@@ -7,9 +7,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -52,6 +55,11 @@ public class RentalEntity {
 	/** Identifiant du propriétaire de l’annonce. */
 	@Column(name = "owner_id", nullable = false)
 	private Integer ownerId;
+
+	/** Propriétaire associé à l’identifiant enregistré dans {@code ownerId}. */
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "owner_id", nullable = false, insertable = false, updatable = false)
+	private UserEntity owner;
 
 	/** Date de création de l’annonce. */
 	@Column(name = "created_at")
