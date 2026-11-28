@@ -10,10 +10,10 @@ import jakarta.validation.constraints.Size;
 /**
  * Champs modifiables lors d’une mise à jour d’annonce.
  *
- * @param name
- * @param surface
- * @param price
- * @param description
+ * @param name nouveau nom de l’annonce
+ * @param surface nouvelle surface du logement
+ * @param price nouveau prix de la location©
+ * @param description nouvelle description du logement
  */
 public record RentalUpdateRequest(@NotBlank @Size(max = 255) String name,
 		@NotNull @Digits(integer = 8, fraction = 2) BigDecimal surface,

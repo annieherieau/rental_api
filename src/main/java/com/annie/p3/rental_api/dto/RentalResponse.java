@@ -3,31 +3,46 @@ package com.annie.p3.rental_api.dto;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-import com.annie.p3.rental_api.entity.RentalEntity;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-/**
- * Mapping d’une annonce
- *
- * @param id
- * @param name
- * @param surface
- * @param price
- * @param picture     URL de l’image
- * @param description
- * @param ownerId     identifiant du propriétaire
- * @param createdAt
- * @param updatedAt
- */
-public record RentalResponse(Integer id, String name, BigDecimal surface, BigDecimal price, String picture,
-		String description, @JsonProperty("owner_id") Integer ownerId,
-		@JsonProperty("created_at") @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd", timezone = "UTC") Instant createdAt,
-		@JsonProperty("updated_at") @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd", timezone = "UTC") Instant updatedAt) {
+import lombok.Value;
 
-	public static RentalResponse from(RentalEntity rental) {
-		return new RentalResponse(rental.getId(), rental.getName(), rental.getSurface(), rental.getPrice(),
-				rental.getPicture(), rental.getDescription(), rental.getOwnerId(), rental.getCreatedAt(),
-				rental.getUpdatedAt());
-	}
+/**
+ * Représente une annonce dans les réponses de liste et de détail de l’API.
+ */
+@Value // génère le constructeur et les getters
+public class RentalResponse {
+
+    /** Identifiant de l’annonce. */
+    Integer id;
+
+    /** Nom de l’annonce. */
+    String name;
+
+    /** Surface du logement. */
+    BigDecimal surface;
+
+    /** Prix de la location. */
+    BigDecimal price;
+
+    /** URL de l’image. */
+    String picture;
+
+    /** Description du logement. */
+    String description;
+
+    /** Identifiant du propriétaire. */
+    @JsonProperty("owner_id")
+    Integer ownerId;
+
+    /** Date de création. */
+    @JsonProperty("created_at")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd", timezone = "UTC")
+    Instant createdAt;
+
+    /** Date de dernière modification. */
+    @JsonProperty("updated_at")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd", timezone = "UTC")
+    Instant updatedAt;
 }

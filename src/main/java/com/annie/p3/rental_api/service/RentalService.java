@@ -9,10 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.entity.RentalEntity;
+import com.annie.p3.rental_api.mapper.RentalMapper;
 import com.annie.p3.rental_api.repository.RentalRepository;
 
 /**
- * Gère les annonces de location au travers du dépôt {@link RentalRepository}.
+ * Gère les annonces de location et délègue leur conversion à {@link RentalMapper}.
  */
 @Service
 public class RentalService {
@@ -23,36 +24,42 @@ public class RentalService {
 	private final RentalRepository rentalRepository;
 
 	/**
-	 * Initialise le service avec le Repository des annonces.
-	 *
-	 * @param rentalRepository Repository des annonces de location
+	 * Mapper utilisé pour convertir les annonces en DTO de réponse.
 	 */
-	public RentalService(RentalRepository rentalRepository) {
+	private final RentalMapper rentalMapper;
+
+	/**
+	 * Initialise le service.
+	 *
+	 * @param rentalRepository dépôt des annonces de location
+	 * @param rentalMapper mapper des annonces de location
+	 */
+	public RentalService(RentalRepository rentalRepository, RentalMapper rentalMapper) {
 		this.rentalRepository = rentalRepository;
+		this.rentalMapper = rentalMapper;
 	}
 
 	/**
-	 * Charge toutes les annonces
+	 * Charge toutes les annonces et les convertit en DTO de réponse.
 	 *
 	 * @return liste des annonces, vide si aucune annonce n’est enregistrée
 	 */
 	public List<RentalResponse> findAll() {
-		return rentalRepository.findAll().stream().map(RentalResponse::from).toList();
+		return rentalMapper.toResponses(rentalRepository.findAll());
 	}
 
 	/**
-	 * Recherche une annonce par son identifiant.
+	 * Recherche une annonce par son identifiant et la convertit en DTO de réponse.
 	 *
 	 * @param id identifiant de l’annonce
 	 * @return DTO de l’annonce ou un {@link Optional} vide si elle est introuvable
 	 */
 	public Optional<RentalResponse> findById(Integer id) {
-		return rentalRepository.findById(id).map(RentalResponse::from);
+		return rentalRepository.findById(id).map(rentalMapper::toResponse);
 	}
 
 	/**
-	 * Enregistre une annonce après avoir initialise les dates de création et
-	 * modifications.
+	 * Enregistre une annonce après avoir initialisé ses dates de création et de modification.
 	 *
 	 * @param rental annonce à créer
 	 * @return {@code true} si l’enregistrement réussit, {@code false} en cas
