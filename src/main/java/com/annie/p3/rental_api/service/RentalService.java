@@ -10,8 +10,10 @@ import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.entity.RentalEntity;
+import com.annie.p3.rental_api.entity.UserEntity;
 import com.annie.p3.rental_api.mapper.RentalMapper;
 import com.annie.p3.rental_api.repository.RentalRepository;
+import com.annie.p3.rental_api.repository.UserRepository;
 
 /**
  * Gère les annonces de location et délègue leur conversion à {@link RentalMapper}.
@@ -24,6 +26,9 @@ public class RentalService {
 	 */
 	private final RentalRepository rentalRepository;
 
+	/** Repository utilisé pour rechercher le propriétaire d’une annonce. */
+	private final UserRepository userRepository;
+
 	/**
 	 * Mapper utilisé pour convertir les annonces en DTO de réponse.
 	 */
@@ -32,11 +37,13 @@ public class RentalService {
 	/**
 	 * Initialise le service.
 	 *
-	 * @param rentalRepository dépôt des annonces de location
+	 * @param rentalRepository Repository des annonces de location
+	 * @param userRepository Repository des utilisateurs
 	 * @param rentalMapper mapper des annonces de location
 	 */
-	public RentalService(RentalRepository rentalRepository, RentalMapper rentalMapper) {
+	public RentalService(RentalRepository rentalRepository, UserRepository userRepository, RentalMapper rentalMapper) {
 		this.rentalRepository = rentalRepository;
+		this.userRepository = userRepository;
 		this.rentalMapper = rentalMapper;
 	}
 
@@ -45,6 +52,7 @@ public class RentalService {
 	 *
 	 * @return liste des annonces, vide si aucune annonce n’est enregistrée
 	 */
+	@Transactional(readOnly = true)
 	public List<RentalResponse> findAll() {
 		return rentalMapper.toResponses(rentalRepository.findAll());
 	}
@@ -55,6 +63,7 @@ public class RentalService {
 	 * @param id identifiant de l’annonce
 	 * @return DTO de l’annonce ou un {@link Optional} vide si elle est introuvable
 	 */
+	@Transactional(readOnly = true)
 	public Optional<RentalResponse> findById(Integer id) {
 		return rentalRepository.findById(id).map(rentalMapper::toResponse);
 	}
@@ -63,13 +72,24 @@ public class RentalService {
 	 * Enregistre une annonce après avoir initialisé ses dates de création et de modification.
 	 *
 	 * @param request données de l’annonce à créer
-	 * @return {@code true} si l’enregistrement réussit, {@code false} en cas
-	 *         d’exception
+	 * @return {@code true} si l’enregistrement réussit, {@code false} si le
+	 *         propriétaire est introuvable ou si l’enregistrement échoue
 	 */
+	// TODO: @Transactional + refacto ??
 	public boolean create(RentalCreateRequest request) {
 		try {
-			RentalEntity rental = rentalMapper.toEntity(request);
+			
+			// recherche du propriétaire à partir de son identifiant contenu dans la requête
+			Optional<UserEntity> owner = userRepository.findById(request.ownerId());
+			if (owner.isEmpty()) {
+				return false;
+			}
+
+			// création de l'entité et association avec le propriétaire
+			RentalEntity rental = rentalMapper.toEntity(request, owner.get());
+			// mise à jour des dates
 			rental.updateTimestamps();
+			// Enregistrement de l'annonce
 			rentalRepository.save(rental);
 			return true;
 		} catch (Exception e) {

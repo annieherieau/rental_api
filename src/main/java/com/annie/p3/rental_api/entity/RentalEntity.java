@@ -52,13 +52,9 @@ public class RentalEntity {
 	@Column(nullable = false, length = 2000)
 	private String description;
 
-	/** Identifiant du propriétaire de l’annonce. */
-	@Column(name = "owner_id", nullable = false)
-	private Integer ownerId;
-
-	/** Propriétaire associé à l’identifiant enregistré dans {@code ownerId}. */
+	/** Propriétaire de l’annonce. */
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "owner_id", nullable = false, insertable = false, updatable = false)
+	@JoinColumn(name = "owner_id", nullable = false)
 	private UserEntity owner;
 
 	/** Date de création de l’annonce. */
@@ -77,16 +73,16 @@ public class RentalEntity {
 	 * @param price prix de la location
 	 * @param picture URL de l’image
 	 * @param description description du logement
-	 * @param ownerId identifiant du propriétaire
+	 * @param owner propriétaire de l’annonce
 	 */
 	public RentalEntity(String name, BigDecimal surface, BigDecimal price, String picture,
-			String description, Integer ownerId) {
+			String description, UserEntity owner) {
 		this.name = name;
 		this.surface = surface;
 		this.price = price;
 		this.picture = picture;
 		this.description = description;
-		this.ownerId = ownerId;
+		this.owner = owner;
 	}
 
 	/**
