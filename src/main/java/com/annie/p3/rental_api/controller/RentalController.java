@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.annie.p3.rental_api.dto.MessageResponse;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
-import com.annie.p3.rental_api.entity.Rental;
+import com.annie.p3.rental_api.entity.RentalEntity;
 import com.annie.p3.rental_api.service.RentalService;
 
 import jakarta.validation.Valid;
@@ -22,58 +22,97 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-
 /**
- * Reçoit la requête, délègue au service et construit la réponse HTTP
+ * Expose les routes REST de gestion des annonces de location et délègue les
+ * opérations de gestion au service {@link RentalService}
+ * 
+ * TODO : accès si authentification
  */
 @RestController
 @RequestMapping("/api/rentals")
 public class RentalController {
 
-    private final RentalService rentalService;
+	/**
+	 * Service auquel le contrôleur délègue les opérations sur les annonces.
+	 */
+	private final RentalService rentalService;
 
-    public RentalController(RentalService rentalService) {
-        this.rentalService = rentalService;
-    }
+	/**
+	 * Initialise le contrôleur avec le service de gestion des annonces.
+	 * 
+	 * @param rentalService service de gestion des annonces
+	 */
+	public RentalController(RentalService rentalService) {
+		this.rentalService = rentalService;
+	}
 
-    // Liste des annonces
-    @GetMapping
-    public Map<String, List<RentalResponse>> listRentals() {
-        return Map.of("rentals", rentalService.findAll());
-    }
-    
+	/**
+	 * Renvoie la liste des annonces pour {@code GET /api/rentals}.
+	 * 
+	 * @return liste des annonces sous la clé {@code rentals}
+	 */
+	@GetMapping
+	public Map<String, List<RentalResponse>> listRentals() {
+		return Map.of("rentals", rentalService.findAll());
+	}
 
-    // Détail d'une annonce
-    @GetMapping("/{id}")
-    public ResponseEntity<RentalResponse> getOne(@PathVariable("id") Integer id) {
-    	// statuts 200 ou 404
-    	return ResponseEntity.of(rentalService.findById(id));
-    }
-    
-    // création d'une annonce
-    @PostMapping
-    public ResponseEntity<MessageResponse> create(@Valid @RequestBody Rental rental) {
-        
-    	if (!rentalService.create(rental)) {
-        	// statut 500
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new MessageResponse("Rental creation failed"));
-        }
+	/**
+	 * Renvoie le détail d’une annonce pour {@code GET /api/rentals/{id}}.
+	 *
+	 * @param id identifiant de l’annonce
+	 * @return statut 200 avec l’annonce ou 404 si elle est introuvable
+	 */
+	@GetMapping("/{id}")
+	public ResponseEntity<RentalResponse> getOne(@PathVariable("id") Integer id) {
+		// TODO statut 401 authentification
+		// statut 200 ou 404
+		return ResponseEntity.of(rentalService.findById(id));
+	}
 
-        return ResponseEntity.ok(new MessageResponse("Rental created !"));
-    }
-    
-    // mise à jour d'une annonce
-    @PutMapping("/{id}")
-    public ResponseEntity<MessageResponse> update(
-            @PathVariable("id") Integer id, @Valid @RequestBody RentalUpdateRequest request) {
-        
-    	if (!rentalService.update(id, request)) {
-            return ResponseEntity.notFound().build();
-        }
+	/**
+	 * Crée une annonce pour {@code POST /api/rentals}.
+	 *
+	 * @param rental annonce à enregistrer
+	 * @return statut 200 avec un message de confirmation ou 500 si la sauvegarde
+	 *         échoue
+	 */
+	@PostMapping
+	public ResponseEntity<MessageResponse> create(@Valid @RequestBody RentalEntity rental) {
 
-        return ResponseEntity.ok(new MessageResponse("Rental updated !"));
-    }
-    
-    
+		if (!rentalService.create(rental)) {
+			// statut 500
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new MessageResponse("Rental creation failed"));
+		}
+
+		// TODO statut 401 authentification
+		// TODO statut 400 champs invalides: faire un message
+		// Statut 200 ou 400
+		return ResponseEntity.ok(new MessageResponse("Rental created !"));
+	}
+
+	/**
+	 * Met à jour une annonce pour {@code PUT /api/rentals/{id}} si l'utilisateur
+	 * connecté est le propriétaire de l'annonce.
+	 *
+	 * @param id      identifiant de l’annonce
+	 * @param request champs à mettre à jour
+	 * @return statut 200 avec un message de confirmation ou 404 si l’annonce est
+	 *         introuvable
+	 */
+	@PutMapping("/{id}")
+	public ResponseEntity<MessageResponse> update(@PathVariable("id") Integer id,
+			@Valid @RequestBody RentalUpdateRequest request) {
+		// statut 404
+		if (!rentalService.update(id, request)) {
+			return ResponseEntity.notFound().build();
+		}
+
+		// TODO statut 401 authentification
+		// TODO statut 400 champs invalides: faire un message
+		// TODO statut 403 user n'est pas le propriétaire : faire un message
+		// statut 200 ou 400
+		return ResponseEntity.ok(new MessageResponse("Rental updated !"));
+	}
+
 }

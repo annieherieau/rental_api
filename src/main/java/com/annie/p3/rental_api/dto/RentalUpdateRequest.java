@@ -15,9 +15,7 @@ import jakarta.validation.constraints.Size;
  * @param price
  * @param description
  */
-public record RentalUpdateRequest(
-        @NotBlank @Size(max = 255) String name,
-        @NotNull @Digits(integer = 8, fraction = 2) BigDecimal surface,
-        @NotNull @Digits(integer = 8, fraction = 2) BigDecimal price,
-        @NotBlank @Size(max = 2000) String description) {
+public record RentalUpdateRequest(@NotBlank @Size(max = 255) String name,
+		@NotNull @Digits(integer = 8, fraction = 2) BigDecimal surface,
+		@NotNull @Digits(integer = 8, fraction = 2) BigDecimal price, @NotBlank @Size(max = 2000) String description) {
 }
