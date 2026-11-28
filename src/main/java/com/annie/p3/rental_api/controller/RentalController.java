@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.annie.p3.rental_api.dto.MessageResponse;
+import com.annie.p3.rental_api.dto.ApiMessageResponse;
 import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
@@ -77,18 +77,18 @@ public class RentalController {
 	 *         échoue
 	 */
 	@PostMapping
-	public ResponseEntity<MessageResponse> create(@Valid @RequestBody RentalCreateRequest request) {
+	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody RentalCreateRequest request) {
 
 		if (!rentalService.create(request)) {
 			// statut 500
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(new MessageResponse("Rental creation failed"));
+					.body(new ApiMessageResponse("Rental creation failed"));
 		}
 
 		// TODO statut 401 authentification
 		// TODO statut 400 champs invalides: faire un message
 		// Statut 200 ou 400
-		return ResponseEntity.ok(new MessageResponse("Rental created !"));
+		return ResponseEntity.ok(new ApiMessageResponse("Rental created !"));
 	}
 
 	/**
@@ -101,7 +101,7 @@ public class RentalController {
 	 *         introuvable
 	 */
 	@PutMapping("/{id}")
-	public ResponseEntity<MessageResponse> update(@PathVariable("id") Integer id,
+	public ResponseEntity<ApiMessageResponse> update(@PathVariable("id") Integer id,
 			@Valid @RequestBody RentalUpdateRequest request) {
 		// statut 404
 		if (!rentalService.update(id, request)) {
@@ -112,7 +112,7 @@ public class RentalController {
 		// TODO statut 400 champs invalides: faire un message
 		// TODO statut 403 user n'est pas le propriétaire : faire un message
 		// statut 200 ou 400
-		return ResponseEntity.ok(new MessageResponse("Rental updated !"));
+		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
 	}
 
 }

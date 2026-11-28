@@ -5,5 +5,5 @@ package com.annie.p3.rental_api.dto;
  *
  * @param message
  */
-public record MessageResponse(String message) {
+public record ApiMessageResponse(String message) {
 }
