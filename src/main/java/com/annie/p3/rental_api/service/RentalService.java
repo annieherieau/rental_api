@@ -11,14 +11,18 @@ import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.entity.RentalEntity;
 import com.annie.p3.rental_api.entity.UserEntity;
+import com.annie.p3.rental_api.exception.OwnerNotFoundException;
+import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.mapper.RentalMapper;
 import com.annie.p3.rental_api.repository.RentalRepository;
 import com.annie.p3.rental_api.repository.UserRepository;
 
 /**
- * Gère les annonces de location et délègue leur conversion à {@link RentalMapper}.
+ * Gère les annonces de location et délègue leur conversion à
+ * {@link RentalMapper}.
  */
 @Service
+@Transactional
 public class RentalService {
 
 	/**
@@ -38,8 +42,8 @@ public class RentalService {
 	 * Initialise le service.
 	 *
 	 * @param rentalRepository Repository des annonces de location
-	 * @param userRepository Repository des utilisateurs
-	 * @param rentalMapper mapper des annonces de location
+	 * @param userRepository   Repository des utilisateurs
+	 * @param rentalMapper     mapper des annonces de location
 	 */
 	public RentalService(RentalRepository rentalRepository, UserRepository userRepository, RentalMapper rentalMapper) {
 		this.rentalRepository = rentalRepository;
@@ -61,41 +65,40 @@ public class RentalService {
 	 * Recherche une annonce par son identifiant et la convertit en DTO de réponse.
 	 *
 	 * @param id identifiant de l’annonce
-	 * @return DTO de l’annonce ou un {@link Optional} vide si elle est introuvable
+	 * @return DTO de l’annonce
+	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */
 	@Transactional(readOnly = true)
-	public Optional<RentalResponse> findById(Integer id) {
-		return rentalRepository.findById(id).map(rentalMapper::toResponse);
+	public RentalResponse findById(Integer id) {
+		RentalEntity rental = rentalRepository.findById(id)
+				.orElseThrow(() -> new RentalNotFoundException(id));
+		return rentalMapper.toResponse(rental);
 	}
 
 	/**
-	 * Enregistre une annonce après avoir initialisé ses dates de création et de modification.
+	 * Enregistre une annonce après avoir vérifié l’existence du propriétaire et
+	 * initialisé ses dates de création et de modification.
 	 *
 	 * @param request données de l’annonce à créer
-	 * @return {@code true} si l’enregistrement réussit, {@code false} si le
-	 *         propriétaire est introuvable ou si l’enregistrement échoue
+	 * @throws OwnerNotFoundException si le propriétaire est introuvable
 	 */
-	// TODO: @Transactional + refacto ??
-	public boolean create(RentalCreateRequest request) {
-		try {
-			
-			// recherche du propriétaire à partir de son identifiant contenu dans la requête
-			Optional<UserEntity> owner = userRepository.findById(request.ownerId());
-			if (owner.isEmpty()) {
-				return false;
-			}
+	public Integer create(RentalCreateRequest request) {
+		Integer ownerId = request.ownerId();
 
-			// création de l'entité et association avec le propriétaire
-			RentalEntity rental = rentalMapper.toEntity(request, owner.get());
-			// mise à jour des dates
-			rental.updateTimestamps();
-			// Enregistrement de l'annonce
-			rentalRepository.save(rental);
-			return true;
-		} catch (Exception e) {
-			// TODO: handle exception
-			return false;
+		// recherche du propriétaire à partir de son identifiant contenu dans la requête
+		if (!userRepository.existsById(ownerId)) {
+			throw new OwnerNotFoundException(ownerId);
 		}
+
+		// création de l'entité et association avec le propriétaire
+		UserEntity owner = userRepository.getReferenceById(ownerId);
+		RentalEntity rental = rentalMapper.toEntity(request, owner);
+
+		// mise à jour des dates
+		rental.updateTimestamps();
+		// Enregistrement de l'annonce et renvoie de l'identifiant
+		return rentalRepository.save(rental).getId();
+
 	}
 
 	/**
@@ -103,20 +106,16 @@ public class RentalService {
 	 *
 	 * @param id      identifiant de l’annonce
 	 * @param request valeurs des champs à modifier
-	 * @return {@code true} si l’annonce a été mise à jour, {@code false} si elle
-	 *         est introuvable
+	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */
 	@Transactional
-	public boolean update(Integer id, RentalUpdateRequest request) {
+	public void update(Integer id, RentalUpdateRequest request) {
 
-		Optional<RentalEntity> rental = rentalRepository.findById(id);
+		RentalEntity rental = rentalRepository.findById(id)
+				.orElseThrow(() -> new RentalNotFoundException(id));
 
-		if (rental.isEmpty()) {
-			return false;
-		}
+		rental.updateDetails(request.name(), request.surface(), request.price(), request.description());
 
-		rental.get().updateDetails(request.name(), request.surface(), request.price(), request.description());
-		return true;
 	}
 
 }

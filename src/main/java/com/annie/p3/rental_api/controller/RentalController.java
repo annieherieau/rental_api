@@ -1,19 +1,28 @@
 package com.annie.p3.rental_api.controller;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.annie.p3.rental_api.dto.ApiMessageResponse;
 import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
+import com.annie.p3.rental_api.exception.OwnerNotFoundException;
+import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.service.RentalService;
 
 import jakarta.validation.Valid;
@@ -60,59 +69,117 @@ public class RentalController {
 	 * Renvoie le détail d’une annonce pour {@code GET /api/rentals/{id}}.
 	 *
 	 * @param id identifiant de l’annonce
-	 * @return statut 200 avec l’annonce ou 404 si elle est introuvable
+	 * @return statut 200 avec l’annonce
+	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */
 	@GetMapping("/{id}")
 	public ResponseEntity<RentalResponse> getOne(@PathVariable("id") Integer id) {
 		// TODO statut 401 authentification
-		// statut 200 ou 404
-		return ResponseEntity.of(rentalService.findById(id));
+		return ResponseEntity.ok(rentalService.findById(id));
 	}
 
 	/**
 	 * Crée une annonce pour {@code POST /api/rentals}.
 	 *
 	 * @param request données de l’annonce à enregistrer
-	 * @return statut 200 avec un message de confirmation ou 500 si la sauvegarde
-	 *         échoue
+	 * @return réponse HTTP 201 avec le message de confirmation et Uri de l'annonce
+	 * @throws OwnerNotFoundException si le propriétaire est introuvable
 	 */
 	@PostMapping
 	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody RentalCreateRequest request) {
 
-		if (!rentalService.create(request)) {
-			// statut 500
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body(new ApiMessageResponse("Rental creation failed"));
-		}
-
 		// TODO statut 401 authentification
-		// TODO statut 400 champs invalides: faire un message
-		// Statut 200 ou 400
-		return ResponseEntity.ok(new ApiMessageResponse("Rental created !"));
+
+		 Integer id = rentalService.create(request);
+
+		 // Uri de l'annonce crée
+		 URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
+		            .path("/{id}")
+		            .buildAndExpand(id)
+		            .toUri();
+
+		// Statut 201
+		return ResponseEntity.created(location).body(new ApiMessageResponse("Rental created !"));
 	}
 
 	/**
-	 * Met à jour une annonce pour {@code PUT /api/rentals/{id}} si l'utilisateur
-	 * connecté est le propriétaire de l'annonce.
+	 * Met à jour une annonce pour {@code PUT /api/rentals/{id}}.
 	 *
 	 * @param id      identifiant de l’annonce
 	 * @param request champs à mettre à jour
-	 * @return statut 200 avec un message de confirmation ou 404 si l’annonce est
-	 *         introuvable
+	 * @return réponse HTTP 200 avec le message de confirmation
+	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */
 	@PutMapping("/{id}")
 	public ResponseEntity<ApiMessageResponse> update(@PathVariable("id") Integer id,
 			@Valid @RequestBody RentalUpdateRequest request) {
-		// statut 404
-		if (!rentalService.update(id, request)) {
-			return ResponseEntity.notFound().build();
-		}
+
+		rentalService.update(id, request);
 
 		// TODO statut 401 authentification
-		// TODO statut 400 champs invalides: faire un message
 		// TODO statut 403 user n'est pas le propriétaire : faire un message
-		// statut 200 ou 400
+		// statut 200
 		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
 	}
 
+
+	/**
+	 * Renvoie une réponse HTTP 400 pour un propriétaire inexistant.
+	 *
+	 * @param exception exception signalant le propriétaire introuvable
+	 * @return réponse HTTP 400 avec le message d’erreur
+	 */
+	@ExceptionHandler(OwnerNotFoundException.class)
+	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(OwnerNotFoundException exception) {
+		return ResponseEntity.badRequest().body(new ApiMessageResponse(exception.getMessage()));
+	}
+
+	/**
+	 * Renvoie une réponse HTTP 404 si une annonce n'existe pas
+	 *
+	 * @param exception exception contenant l’identifiant de l’annonce introuvable
+	 * @return réponse HTTP 404 avec le message d’erreur
+	 */
+	@ExceptionHandler(RentalNotFoundException.class)
+	public ResponseEntity<ApiMessageResponse> handleRentalNotFound(RentalNotFoundException exception) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiMessageResponse(exception.getMessage()));
+	}
+
+	/**
+	 * Renvoie une réponse HTTP 500 avec un message générique en cas d’erreur
+	 * d’accès à la base.
+	 *
+	 * @param exception erreur d’accès à la base
+	 * @return réponse HTTP 500 avec un message générique
+	 */
+	@ExceptionHandler(DataAccessException.class)
+	public ResponseEntity<ApiMessageResponse> handleDataAccessException(DataAccessException exception) {
+		return ResponseEntity.internalServerError().body(new ApiMessageResponse("Database operation failed"));
+	}
+
+	/**
+	 * Renvoie une réponse HTTP 400 lorsque le corps de la requête est illisible ou
+	 * que ses données ne respectent pas les règles de validation.
+	 *
+	 * @param exception erreur de lecture ou de validation du corps de la requête
+	 * @return réponse HTTP 400 avec un message générique ou le message d'erreur
+	 *         associé à un champ
+	 */
+	@ExceptionHandler({ MethodArgumentNotValidException.class, HttpMessageNotReadableException.class })
+	public ResponseEntity<ApiMessageResponse> handleValidationError(Exception exception) {
+
+		String message = "Invalid request body";
+
+		if (exception instanceof MethodArgumentNotValidException validationException) {
+			FieldError error = validationException.getBindingResult().getFieldError();
+
+			if (error == null) {
+				message = "Invalid request";
+			} else {
+				message = error.getField() + ": " + error.getDefaultMessage();
+			}
+		}
+
+		return ResponseEntity.badRequest().body(new ApiMessageResponse(message));
+	}
 }
