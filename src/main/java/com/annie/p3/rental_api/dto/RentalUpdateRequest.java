@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param name nouveau nom de l’annonce
  * @param surface nouvelle surface du logement
- * @param price nouveau prix de la location©
+ * @param price nouveau prix de la location
  * @param description nouvelle description du logement
  */
 public record RentalUpdateRequest(@NotBlank @Size(max = 255) String name,

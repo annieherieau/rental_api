@@ -1,9 +1,9 @@
 package com.annie.p3.rental_api.dto;
 
 /**
- * Corps de réponse contenant un message de succès ou d’erreur.
+ * Réponse de l’API contenant un message.
  *
- * @param message
+ * @param message texte renvoyé au client
  */
 public record ApiMessageResponse(String message) {
 }
