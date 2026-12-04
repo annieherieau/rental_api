@@ -83,6 +83,8 @@ public class RentalEntity {
 		this.picture = picture;
 		this.description = description;
 		this.owner = owner;
+		this.createdAt = Instant.now();
+		this.updatedAt = Instant.now();
 	}
 
 	/**
@@ -98,14 +100,6 @@ public class RentalEntity {
 		this.surface = surface;
 		this.price = price;
 		this.description = description;
-		this.updatedAt = Instant.now();
-	}
-
-	/**
-	 * Initialise les dates de création et de modification d'une nouvelle annonce.
-	 */
-	public void updateTimestamps() {
-		this.createdAt = Instant.now();
 		this.updatedAt = Instant.now();
 	}
 }

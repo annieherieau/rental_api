@@ -1,7 +1,6 @@
 package com.annie.p3.rental_api.service;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,10 +75,10 @@ public class RentalService {
 	}
 
 	/**
-	 * Enregistre une annonce après avoir vérifié l’existence du propriétaire et
-	 * initialisé ses dates de création et de modification.
+	 * Enregistre une annonce après avoir vérifié l’existence du propriétaire
 	 *
 	 * @param request données de l’annonce à créer
+	 * @return id identifiant de l'annonce créé
 	 * @throws OwnerNotFoundException si le propriétaire est introuvable
 	 */
 	public Integer create(RentalCreateRequest request) {
@@ -94,9 +93,7 @@ public class RentalService {
 		UserEntity owner = userRepository.getReferenceById(ownerId);
 		RentalEntity rental = rentalMapper.toEntity(request, owner);
 
-		// mise à jour des dates
-		rental.updateTimestamps();
-		// Enregistrement de l'annonce et renvoie de l'identifiant
+		// Enregistre l'annonce et renvoie son identifiant
 		return rentalRepository.save(rental).getId();
 
 	}
