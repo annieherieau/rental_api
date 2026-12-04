@@ -84,7 +84,7 @@ public class RentalEntity {
 		this.description = description;
 		this.owner = owner;
 		this.createdAt = Instant.now();
-		this.updatedAt = Instant.now();
+		this.updatedAt = this.createdAt;
 	}
 
 	/**
