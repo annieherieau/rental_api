@@ -28,24 +28,38 @@ public class UserEntity {
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private Integer id;
 	
-	/** Corps du message. */
+	/** Email de l'utilisateur */
 	@Column(nullable = false, length = 255)
 	private String email;
 
-	/** Corps du message. */
+	/** Nom de l'utilisateur */
 	@Column(nullable = false, length = 255)
 	private String name;
 	
-	/** Corps du message. */
+	/** Mot de passe de l'utilisateur. */
 	@Column(nullable = false, length = 255)
 	private String password;
 	
-	/** Date du message. */
+	/** Date de création de l'utilisateur. */
 	@Column(name = "created_at")
 	private Instant createdAt;
 
-	/** Date de dernière modification du message. */
+	/** Date de dernière modification de l'utilisateur. */
 	@Column(name = "updated_at")
 	private Instant updatedAt;
+	
+	/**
+	 * Construit un nouvel utilisateur à enregistrer
+	 * @param name 		nom de l'utilisateur
+	 * @param email		email de l'uilisateur
+	 * @param password	mot de passe de l'utilisateur
+	 */
+	public UserEntity(String name, String email, String password) {
+		this.name = name;
+		this.email = email;
+		this.password = password;
+		this.createdAt = Instant.now();
+		this.updatedAt = Instant.now();
+	}
 
 }
