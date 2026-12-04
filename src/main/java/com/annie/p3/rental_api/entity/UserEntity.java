@@ -64,7 +64,7 @@ public class UserEntity {
 
 	/**
 	 * défini le mot de passe
-	 * @param hashedPassword
+	 * @param hashedPassword mot de passe encrypté
 	 */
 	public void setPassword(@Nullable String hashedPassword) {
 		this.password = hashedPassword;
