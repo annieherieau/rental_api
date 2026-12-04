@@ -2,6 +2,8 @@ package com.annie.p3.rental_api.entity;
 
 import java.time.Instant;
 
+import org.jspecify.annotations.Nullable;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
@@ -52,14 +54,20 @@ public class UserEntity {
 	 * Construit un nouvel utilisateur à enregistrer
 	 * @param name 		nom de l'utilisateur
 	 * @param email		email de l'uilisateur
-	 * @param password	mot de passe de l'utilisateur
 	 */
-	public UserEntity(String name, String email, String password) {
+	public UserEntity(String name, String email) {
 		this.name = name;
 		this.email = email;
-		this.password = password;
 		this.createdAt = Instant.now();
 		this.updatedAt = Instant.now();
+	}
+
+	/**
+	 * défini le mot de passe
+	 * @param hashedPassword
+	 */
+	public void setPassword(@Nullable String hashedPassword) {
+		this.password = hashedPassword;
 	}
 
 }
