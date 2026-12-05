@@ -1,15 +1,15 @@
 package com.annie.p3.rental_api.service;
 
-import java.util.Optional;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.annie.p3.rental_api.dto.LoginRequest;
 import com.annie.p3.rental_api.dto.RegisterRequest;
+import com.annie.p3.rental_api.dto.UserResponse;
 import com.annie.p3.rental_api.entity.UserEntity;
 import com.annie.p3.rental_api.exception.AuthException;
+import com.annie.p3.rental_api.exception.UserNotFoundException;
 import com.annie.p3.rental_api.mapper.UserMapper;
 import com.annie.p3.rental_api.repository.UserRepository;
 
@@ -77,9 +77,10 @@ public class AuthService {
 	 * Vérifie les identifiants de connexion.
 	 *
 	 * @param request identifiants fournis par l’utilisateur
+	 * @return identifiant du compte authentifié
 	 * @throws AuthException si les identifiants sont incorrect
 	 */
-	public void login(LoginRequest request) {
+	public Integer login(LoginRequest request) {
 
 		UserEntity user = userRepository.findByEmail(request.email())
 				.orElseThrow(() -> new AuthException("Invalid credentials"));
@@ -90,6 +91,7 @@ public class AuthService {
 			throw new AuthException("Invalid credentials");
 		}
 
+		return user.getId();
 	}
 
 	/**
