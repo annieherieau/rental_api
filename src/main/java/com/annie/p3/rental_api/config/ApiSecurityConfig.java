@@ -24,7 +24,7 @@ public class ApiSecurityConfig {
 
     /**
      * Autorise l’inscription et la connexion sans jeton.
-     * Les autres routes de l’API exigent un jeton Bearer valide.
+     * Autorise la lecture publique des images. Les autres routes exigent un jeton Bearer valide.
      *
      * @param http configuration de la sécurité HTTP
      * @param jwtService service de vérification des jetons
@@ -43,6 +43,8 @@ public class ApiSecurityConfig {
                         // Laisse Spring traiter les erreurs et renvoyer le statut d’origine.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        // Le navigateur charge les images via <img>, sans en-tête Authorization.
+                        .requestMatchers(HttpMethod.GET, "/api/rentals/pictures/*").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), AnonymousAuthenticationFilter.class);
 
