@@ -113,7 +113,7 @@ public class RentalService {
 				.orElseThrow(() -> new RentalNotFoundException(id));
 		
 		// Vérifie le owner
-		if(ownerId != rental.getId()) {
+		if(ownerId != rental.getOwner().getId()) {
 			throw new RentalAccessDeniedException("You do not have permission to update this rental.");
 		}
 
