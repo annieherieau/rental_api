@@ -54,6 +54,7 @@ public class AuthController {
 	 * 
 	 * @param authService service de gestion de l'authentification
 	 * @param jwtService  service de signature des jetons
+	 * @param userService service de consultation des profils
 	 */
 	public AuthController(AuthService authService, JwtService jwtService, UserService userService) {
 		this.authService = authService;

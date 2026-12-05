@@ -78,6 +78,7 @@ public class RentalController {
 	 * Crée une annonce pour {@code POST /api/rentals}.
 	 *
 	 * @param request données de l’annonce à enregistrer
+	 * @param userId identifiant du propriétaire authentifié
 	 * @return réponse HTTP 201 avec le message de confirmation et Uri de l'annonce
 	 * @throws OwnerNotFoundException si le propriétaire est introuvable
 	 */
@@ -99,6 +100,7 @@ public class RentalController {
 	 *
 	 * @param id      identifiant de l’annonce
 	 * @param request champs à mettre à jour
+	 * @param userId identifiant de l’utilisateur authentifié
 	 * @return réponse HTTP 200 avec le message de confirmation
 	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */
@@ -126,7 +128,7 @@ public class RentalController {
 	/**
 	 * Renvoie une réponse HTTP 403 si l'utilisateur connecté n'est pas le propriétaire
 	 *
-	 * @param exception 
+	 * @param exception erreur signalant une modification refusée
 	 * @return réponse HTTP 403 avec le message d’erreur
 	 */
 	@ExceptionHandler(RentalAccessDeniedException.class)

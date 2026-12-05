@@ -9,6 +9,7 @@ import com.annie.p3.rental_api.exception.UserNotFoundException;
 import com.annie.p3.rental_api.mapper.UserMapper;
 import com.annie.p3.rental_api.repository.UserRepository;
 
+/** Charge les profils utilisateur et les convertit en réponses de l’API. */
 @Service
 @Transactional
 public class UserService {
@@ -33,7 +34,13 @@ public class UserService {
 		this.userMapper = userMapper;
 	}
 
-	/** Charge le profil de l'utilisateur */
+	/**
+	 * Charge le profil d’un utilisateur.
+	 *
+	 * @param userId identifiant de l’utilisateur recherché
+	 * @return profil de l’utilisateur
+	 * @throws UserNotFoundException si l’utilisateur est introuvable
+	 */
 	@Transactional(readOnly = true)
 	public UserResponse profile(Integer userId) {
 		UserEntity user = userRepository.findById(userId)

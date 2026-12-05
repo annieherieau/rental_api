@@ -13,6 +13,7 @@ import com.annie.p3.rental_api.repository.MessageRepository;
 import com.annie.p3.rental_api.repository.RentalRepository;
 import com.annie.p3.rental_api.repository.UserRepository;
 
+/** Enregistre les messages envoyés par les utilisateurs sur les annonces. */
 @Service
 @Transactional
 public class MessageService {

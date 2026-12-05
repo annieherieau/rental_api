@@ -9,6 +9,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class RentalApiApplication {
 
+	/** Initialise la classe de configuration de l’application. */
+	public RentalApiApplication() {
+	}
+
 	/**
 	 * Démarre l’application Spring Boot.
 	 * 

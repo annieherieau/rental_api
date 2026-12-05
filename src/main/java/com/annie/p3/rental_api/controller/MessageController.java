@@ -46,6 +46,7 @@ public class MessageController {
 	 * {@code POST /api/messages}.
 	 *
 	 * @param request données du message à enregistrer
+	 * @param userId identifiant de l’auteur authentifié
 	 * @return réponse HTTP 201 avec le message de confirmation et Uri du message créé
 	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */

@@ -12,6 +12,8 @@ import lombok.Value;
  * Représente le profil utilisateur renvoyé par l’API.
  */
 @Value
+// Javadoc analyse les sources sans le constructeur généré par Lombok.
+@SuppressWarnings("doclint:missing")
 public class UserResponse {
 	/** Identifiant de l'utilisateur. */
     Integer id;

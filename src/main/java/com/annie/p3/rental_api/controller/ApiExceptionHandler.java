@@ -17,6 +17,10 @@ import com.annie.p3.rental_api.exception.UserNotFoundException;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+	/** Initialise le gestionnaire commun des erreurs REST. */
+	public ApiExceptionHandler() {
+	}
+
 	/**
 	 * Renvoie une réponse HTTP 500 avec un message générique en cas d’erreur
 	 * d’accès à la base.

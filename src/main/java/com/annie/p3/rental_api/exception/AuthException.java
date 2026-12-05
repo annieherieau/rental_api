@@ -12,7 +12,7 @@ public class AuthException extends RuntimeException {
 	/**
 	 * Crée une exception avec le motif de l'échec.
 	 * 
-	 * @param message
+	 * @param message motif de l’échec de l’authentification
 	 */
 	public AuthException(String message) {
 		super(message);

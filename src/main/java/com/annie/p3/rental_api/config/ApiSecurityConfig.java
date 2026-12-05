@@ -22,6 +22,10 @@ import jakarta.servlet.http.HttpServletResponse;
 @EnableWebSecurity
 public class ApiSecurityConfig {
 
+    /** Initialise la configuration de la sécurité HTTP. */
+    public ApiSecurityConfig() {
+    }
+
     /**
      * Autorise l’inscription et la connexion sans jeton.
      * Les autres routes de l’API exigent un jeton Bearer valide.

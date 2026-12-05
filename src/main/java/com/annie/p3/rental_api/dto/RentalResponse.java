@@ -12,6 +12,8 @@ import lombok.Value;
  * Représente une annonce dans les réponses de liste et de détail de l’API.
  */
 @Value // génère le constructeur et les getters
+// Javadoc analyse les sources sans le constructeur généré par Lombok.
+@SuppressWarnings("doclint:missing")
 public class RentalResponse {
 
     /** Identifiant de l’annonce. */
