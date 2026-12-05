@@ -10,7 +10,7 @@ import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.entity.RentalEntity;
 import com.annie.p3.rental_api.entity.UserEntity;
-import com.annie.p3.rental_api.exception.UserNotFoundException;
+import com.annie.p3.rental_api.exception.OwnerNotFoundException;
 import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.mapper.RentalMapper;
@@ -81,13 +81,13 @@ public class RentalService {
 	 * @param request données de l’annonce à créer
 	 * @param ownerId Identifiant de l'utilisateur propriétaire
 	 * @return id identifiant de l'annonce créé
-	 * @throws UserNotFoundException si le propriétaire est introuvable
+	 * @throws OwnerNotFoundException si le propriétaire est introuvable
 	 */
 	public Integer create(RentalCreateRequest request, Integer ownerId) {
 
 		// recherche du propriétaire à partir de son identifiant contenu dans la requête
 		if (!userRepository.existsById(ownerId)) {
-			throw new UserNotFoundException(ownerId);
+			throw new OwnerNotFoundException(ownerId);
 		}
 
 		// création de l'entité et association avec le propriétaire

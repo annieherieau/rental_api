@@ -19,6 +19,7 @@ import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.exception.UserNotFoundException;
+import com.annie.p3.rental_api.exception.OwnerNotFoundException;
 import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.service.RentalService;
@@ -120,20 +121,9 @@ public class RentalController {
 	 * @param exception exception signalant le propriétaire introuvable
 	 * @return réponse HTTP 400 avec le message d’erreur
 	 */
-	@ExceptionHandler(UserNotFoundException.class)
+	@ExceptionHandler(OwnerNotFoundException.class)
 	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(UserNotFoundException exception) {
 		return ResponseEntity.badRequest().body(new ApiMessageResponse(exception.getMessage()));
-	}
-
-	/**
-	 * Renvoie une réponse HTTP 404 si une annonce n'existe pas
-	 *
-	 * @param exception exception contenant l’identifiant de l’annonce introuvable
-	 * @return réponse HTTP 404 avec le message d’erreur
-	 */
-	@ExceptionHandler(RentalNotFoundException.class)
-	public ResponseEntity<ApiMessageResponse> handleRentalNotFound(RentalNotFoundException exception) {
-		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiMessageResponse(exception.getMessage()));
 	}
 
 	/**

@@ -24,6 +24,7 @@ import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.TokenResponse;
 import com.annie.p3.rental_api.dto.UserResponse;
 import com.annie.p3.rental_api.exception.AuthException;
+import com.annie.p3.rental_api.exception.EmailAlreadyExistsException;
 import com.annie.p3.rental_api.service.AuthService;
 import com.annie.p3.rental_api.service.JwtService;
 import com.annie.p3.rental_api.service.UserService;
@@ -58,17 +59,6 @@ public class AuthController {
 		this.authService = authService;
 		this.jwtService = jwtService;
 		this.userService = userService;
-	}
-
-	/**
-	 * Renvoie une réponse HTTP 401 si les identifiants sont incorrects
-	 *
-	 * @param exception erreur levée lors de l’inscription ou de la connexion
-	 * @return réponse HTTP 401 avec le message d’erreur
-	 */
-	@ExceptionHandler(AuthException.class)
-	public ResponseEntity<ApiMessageResponse> handleAuth(AuthException exception) {
-		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiMessageResponse(exception.getMessage()));
 	}
 
 	/**
@@ -109,5 +99,28 @@ public class AuthController {
 	@GetMapping("/me")
 	public ResponseEntity<UserResponse> me(@AuthenticationPrincipal Integer userId) {
 		return ResponseEntity.ok(userService.profile(userId));
+	}
+	
+	
+	/**
+	 * Renvoie une réponse HTTP 401 si les identifiants sont incorrects
+	 *
+	 * @param exception erreur levée lors de l’inscription ou de la connexion
+	 * @return réponse HTTP 401 avec le message d’erreur
+	 */
+	@ExceptionHandler(AuthException.class)
+	public ResponseEntity<ApiMessageResponse> handleAuth(AuthException exception) {
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiMessageResponse(exception.getMessage()));
+	}
+	
+	/**
+	 * Renvoie une réponse HTTP 409 si l'email existe déjà
+	 *
+	 * @param exception erreur levée lors de l’inscription
+	 * @return réponse HTTP 403 avec le message d’erreur
+	 */
+	@ExceptionHandler(EmailAlreadyExistsException.class)
+	public ResponseEntity<ApiMessageResponse> handleEmailAlreadyExists(EmailAlreadyExistsException exception) {
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiMessageResponse(exception.getMessage()));
 	}
 }

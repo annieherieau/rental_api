@@ -62,14 +62,4 @@ public class MessageController {
 		return ResponseEntity.created(location).body(new ApiMessageResponse("Message send with success !"));
 	}
 
-	/**
-	 * Renvoie une réponse HTTP 404 si une annonce n'existe pas
-	 *
-	 * @param exception exception contenant l’identifiant de l’annonce introuvable
-	 * @return réponse HTTP 404 avec le message d’erreur
-	 */
-	@ExceptionHandler(RentalNotFoundException.class)
-	public ResponseEntity<ApiMessageResponse> handleRentalNotFound(RentalNotFoundException exception) {
-		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiMessageResponse(exception.getMessage()));
-	}
 }

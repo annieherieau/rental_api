@@ -1,6 +1,7 @@
 package com.annie.p3.rental_api.controller;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -9,6 +10,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.annie.p3.rental_api.dto.ApiMessageResponse;
+import com.annie.p3.rental_api.exception.RentalNotFoundException;
+import com.annie.p3.rental_api.exception.UserNotFoundException;
 
 /** Convertit les erreurs communes des contrôleurs REST en réponses HTTP. */
 @RestControllerAdvice
@@ -50,5 +53,27 @@ public class ApiExceptionHandler {
 		}
 
 		return ResponseEntity.badRequest().body(new ApiMessageResponse(message));
+	}
+	
+	/**
+	 * Renvoie une réponse HTTP 404 si une annonce n'existe pas
+	 *
+	 * @param exception exception contenant l’identifiant de l’annonce introuvable
+	 * @return réponse HTTP 404 avec le message d’erreur
+	 */
+	@ExceptionHandler(RentalNotFoundException.class)
+	public ResponseEntity<ApiMessageResponse> handleRentalNotFound(RentalNotFoundException exception) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiMessageResponse(exception.getMessage()));
+	}
+
+	/**
+	 * Renvoie une réponse HTTP 404 pour un utilisateur inexistant.
+	 *
+	 * @param exception exception signalant le propriétaire introuvable
+	 * @return réponse HTTP 404 avec le message d’erreur
+	 */
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<ApiMessageResponse> handleUserNotFound(UserNotFoundException exception) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiMessageResponse(exception.getMessage()));
 	}
 }

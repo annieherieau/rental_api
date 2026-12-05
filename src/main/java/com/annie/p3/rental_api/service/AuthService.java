@@ -8,6 +8,7 @@ import com.annie.p3.rental_api.dto.LoginRequest;
 import com.annie.p3.rental_api.dto.RegisterRequest;
 import com.annie.p3.rental_api.entity.UserEntity;
 import com.annie.p3.rental_api.exception.AuthException;
+import com.annie.p3.rental_api.exception.EmailAlreadyExistsException;
 import com.annie.p3.rental_api.mapper.UserMapper;
 import com.annie.p3.rental_api.repository.UserRepository;
 
@@ -57,7 +58,7 @@ public class AuthService {
 	public Integer register(RegisterRequest request) {
 		// si l'email existe déjà
 		if (userRepository.findByEmail(request.email()).isPresent()) {
-			throw new AuthException("Email allready exists");
+			throw new EmailAlreadyExistsException();
 		}
 
 		// création de l'entité
