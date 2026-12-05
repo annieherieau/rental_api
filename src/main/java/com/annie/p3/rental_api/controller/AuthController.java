@@ -27,11 +27,21 @@ import com.annie.p3.rental_api.service.AuthService;
 import com.annie.p3.rental_api.service.JwtService;
 import com.annie.p3.rental_api.service.UserService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
 
 /**
  * Expose les routes REST d'authentification
  */
+@Tag(name = "Authentification")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -67,6 +77,16 @@ public class AuthController {
 	 * @return réponse HTTP 201 avec Uri du profil et le token
 	 * @throws EmailAlreadyExistsException si l'email existe déjà
 	 */
+	@Operation(summary = "Créer un compte",
+			description = "Crée un compte et renvoie un jeton JWT.")
+	@ApiResponse(responseCode = "201", description = "Compte créé et jeton émis", useReturnTypeSchema = true,
+			headers = @Header(name = "Location", description = "URI du profil du compte", schema = @Schema(type = "string")))
+	@ApiResponse(responseCode = "400", description = "Corps de requête invalide",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
+	@ApiResponse(responseCode = "409", description = "Adresse e-mail déjà utilisée",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
+	@ApiResponse(responseCode = "500", description = "Erreur d’accès à la base de données",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@PostMapping("/register")
 	public ResponseEntity<TokenResponse> register(@Valid @RequestBody RegisterRequest request) {
 		Integer id = authService.register(request);
@@ -83,6 +103,15 @@ public class AuthController {
 	 * @param request identifiants de connexion
 	 * @return réponse HTTP 200 + le token
 	 */
+	@Operation(summary = "Se connecter",
+			description = "Vérifie les identifiants et renvoie un jeton JWT.")
+	@ApiResponse(responseCode = "200", description = "Jeton émis", useReturnTypeSchema = true)
+	@ApiResponse(responseCode = "400", description = "Corps de requête invalide",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
+	@ApiResponse(responseCode = "401", description = "Identifiants incorrects",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
+	@ApiResponse(responseCode = "500", description = "Erreur d’accès à la base de données",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@PostMapping("/login")
 	public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
 		Integer id = authService.login(request);
@@ -95,8 +124,18 @@ public class AuthController {
 	 * @param userId Id de l'utilisateur connecté
 	 * @return réponse HTTP 200 avec les données de l'utilisateur associé au jeton
 	 */
+	@Operation(summary = "Consulter son profil",
+			description = "Renvoie le profil associé au jeton JWT.",
+			security = @SecurityRequirement(name = "bearerAuth"))
+	@ApiResponse(responseCode = "200", description = "Profil de l’utilisateur authentifié", useReturnTypeSchema = true)
+	@ApiResponse(responseCode = "401", description = "Jeton absent, invalide ou expiré",
+			content = @Content)
+	@ApiResponse(responseCode = "404", description = "Profil introuvable",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
+	@ApiResponse(responseCode = "500", description = "Erreur d’accès à la base de données",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@GetMapping("/me")
-	public ResponseEntity<UserResponse> me(@AuthenticationPrincipal Integer userId) {
+	public ResponseEntity<UserResponse> me(@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
 		return ResponseEntity.ok(userService.profile(userId));
 	}
 	

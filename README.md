@@ -53,6 +53,12 @@ Pour générer une clé locale avec OpenSSL, exécuter `openssl rand -base64 32`
 
 Sous Windows, utiliser `gradlew.bat bootRun`. L’API écoute par défaut sur `http://localhost:8080`, avec des routes sous `/api`. Un appel à `GET /api/rentals` sans jeton doit renvoyer `401 Unauthorized`.
 
+## Consulter Swagger UI
+
+Une fois l’application démarrée avec `./gradlew bootRun`, ouvre [Swagger UI](http://localhost:8080/swagger-ui.html). Springdoc génère la documentation au démarrage de l’API. L’interface et la [description OpenAPI au format JSON](http://localhost:8080/v3/api-docs) sont accessibles sans jeton.
+
+Pour essayer une route protégée depuis Swagger UI, exécute `POST /api/auth/login` avec **Try it out**, puis **Execute**. Copie la valeur du champ `token` dans **Authorize** et valide. Colle uniquement le jeton, car Swagger UI ajoute le préfixe `Bearer`. Tu peux ensuite essayer une route comme `GET /api/rentals`.
+
 ## Authentification et routes
 
 L’inscription et la connexion renvoient un objet JSON avec un champ `token`. Envoyer ce jeton dans l’en-tête `Authorization: Bearer <token>` pour les routes protégées. Les mots de passe sont hachés avec BCrypt. L’API fonctionne sans session HTTP.
