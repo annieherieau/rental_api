@@ -4,13 +4,9 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -141,18 +137,6 @@ public class RentalController {
 	}
 
 	/**
-	 * Renvoie une réponse HTTP 500 avec un message générique en cas d’erreur
-	 * d’accès à la base.
-	 *
-	 * @param exception erreur d’accès à la base
-	 * @return réponse HTTP 500 avec un message générique
-	 */
-	@ExceptionHandler(DataAccessException.class)
-	public ResponseEntity<ApiMessageResponse> handleDataAccessException(DataAccessException exception) {
-		return ResponseEntity.internalServerError().body(new ApiMessageResponse("Database operation failed"));
-	}
-	
-	/**
 	 * Renvoie une réponse HTTP 403 si l'utilisateur connecté n'est pas le propriétaire
 	 *
 	 * @param exception 
@@ -161,31 +145,5 @@ public class RentalController {
 	@ExceptionHandler(RentalAccessDeniedException.class)
 	public ResponseEntity<ApiMessageResponse> handleRentalAccessDenied(RentalAccessDeniedException exception) {
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiMessageResponse(exception.getMessage()));
-	}
-
-	/**
-	 * Renvoie une réponse HTTP 400 lorsque le corps de la requête est illisible ou
-	 * que ses données ne respectent pas les règles de validation.
-	 *
-	 * @param exception erreur de lecture ou de validation du corps de la requête
-	 * @return réponse HTTP 400 avec un message générique ou le message d'erreur
-	 *         associé à un champ
-	 */
-	@ExceptionHandler({ MethodArgumentNotValidException.class, HttpMessageNotReadableException.class })
-	public ResponseEntity<ApiMessageResponse> handleValidationError(Exception exception) {
-
-		String message = "Invalid request body";
-
-		if (exception instanceof MethodArgumentNotValidException validationException) {
-			FieldError error = validationException.getBindingResult().getFieldError();
-
-			if (error == null) {
-				message = "Invalid request";
-			} else {
-				message = error.getField() + ": " + error.getDefaultMessage();
-			}
-		}
-
-		return ResponseEntity.badRequest().body(new ApiMessageResponse(message));
 	}
 }
