@@ -21,7 +21,7 @@ import com.annie.p3.rental_api.dto.ApiMessageResponse;
 import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
-import com.annie.p3.rental_api.exception.OwnerNotFoundException;
+import com.annie.p3.rental_api.exception.UserNotFoundException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.service.RentalService;
 
@@ -34,8 +34,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 /**
  * Expose les routes REST de gestion des annonces de location et délègue les
  * opérations de gestion au service {@link RentalService}
- * 
- * TODO : accès si authentification
  */
 @RestController
 @RequestMapping("/api/rentals")
@@ -74,7 +72,6 @@ public class RentalController {
 	 */
 	@GetMapping("/{id}")
 	public ResponseEntity<RentalResponse> getOne(@PathVariable("id") Integer id) {
-		// TODO statut 401 authentification
 		return ResponseEntity.ok(rentalService.findById(id));
 	}
 
@@ -83,7 +80,7 @@ public class RentalController {
 	 *
 	 * @param request données de l’annonce à enregistrer
 	 * @return réponse HTTP 201 avec le message de confirmation et Uri de l'annonce
-	 * @throws OwnerNotFoundException si le propriétaire est introuvable
+	 * @throws UserNotFoundException si le propriétaire est introuvable
 	 */
 	@PostMapping
 	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody RentalCreateRequest request) {
@@ -116,7 +113,6 @@ public class RentalController {
 
 		rentalService.update(id, request);
 
-		// TODO statut 401 authentification
 		// TODO statut 403 user n'est pas le propriétaire : faire un message
 		// statut 200
 		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
@@ -129,8 +125,8 @@ public class RentalController {
 	 * @param exception exception signalant le propriétaire introuvable
 	 * @return réponse HTTP 400 avec le message d’erreur
 	 */
-	@ExceptionHandler(OwnerNotFoundException.class)
-	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(OwnerNotFoundException exception) {
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(UserNotFoundException exception) {
 		return ResponseEntity.badRequest().body(new ApiMessageResponse(exception.getMessage()));
 	}
 
