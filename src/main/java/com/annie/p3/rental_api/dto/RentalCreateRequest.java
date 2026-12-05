@@ -16,13 +16,11 @@ import jakarta.validation.constraints.Size;
  * @param price prix de la location
  * @param picture URL facultative de l’image
  * @param description description du logement
- * @param ownerId identifiant du propriétaire
  */
 public record RentalCreateRequest(
         @NotBlank @Size(max = 255) String name,
         @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal surface,
         @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal price,
         @Size(max = 255) String picture,
-        @NotBlank @Size(max = 2000) String description,
-        @NotNull Integer ownerId) {
+        @NotBlank @Size(max = 2000) String description) {
 }

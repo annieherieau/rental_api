@@ -8,6 +8,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -83,17 +84,15 @@ public class RentalController {
 	 * @throws UserNotFoundException si le propriétaire est introuvable
 	 */
 	@PostMapping
-	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody RentalCreateRequest request) {
+	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody RentalCreateRequest request,
+			@AuthenticationPrincipal Integer userId) {
 
 		// TODO statut 401 authentification
 
-		 Integer id = rentalService.create(request);
+		Integer id = rentalService.create(request, userId);
 
-		 // Uri de l'annonce crée
-		 URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
-		            .path("/{id}")
-		            .buildAndExpand(id)
-		            .toUri();
+		// Uri de l'annonce crée
+		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();
 
 		// Statut 201
 		return ResponseEntity.created(location).body(new ApiMessageResponse("Rental created !"));
@@ -117,7 +116,6 @@ public class RentalController {
 		// statut 200
 		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
 	}
-
 
 	/**
 	 * Renvoie une réponse HTTP 400 pour un propriétaire inexistant.

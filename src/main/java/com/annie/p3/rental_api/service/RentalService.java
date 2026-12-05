@@ -78,11 +78,11 @@ public class RentalService {
 	 * Enregistre une annonce après avoir vérifié l’existence du propriétaire
 	 *
 	 * @param request données de l’annonce à créer
+	 * @param ownerId Identifiant de l'utilisateur propriétaire
 	 * @return id identifiant de l'annonce créé
 	 * @throws UserNotFoundException si le propriétaire est introuvable
 	 */
-	public Integer create(RentalCreateRequest request) {
-		Integer ownerId = request.ownerId();
+	public Integer create(RentalCreateRequest request, Integer ownerId) {
 
 		// recherche du propriétaire à partir de son identifiant contenu dans la requête
 		if (!userRepository.existsById(ownerId)) {
