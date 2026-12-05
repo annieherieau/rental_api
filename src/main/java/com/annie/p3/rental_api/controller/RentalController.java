@@ -23,7 +23,7 @@ import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.exception.UserNotFoundException;
-import com.annie.p3.rental_api.exception.AuthException;
+import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.service.RentalService;
 
@@ -158,8 +158,8 @@ public class RentalController {
 	 * @param exception 
 	 * @return réponse HTTP 403 avec le message d’erreur
 	 */
-	@ExceptionHandler(AuthException.class)
-	public ResponseEntity<ApiMessageResponse> handleAuth(AuthException exception) {
+	@ExceptionHandler(RentalAccessDeniedException.class)
+	public ResponseEntity<ApiMessageResponse> handleRentalAccessDenied(RentalAccessDeniedException exception) {
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiMessageResponse(exception.getMessage()));
 	}
 

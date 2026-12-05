@@ -11,7 +11,7 @@ import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.entity.RentalEntity;
 import com.annie.p3.rental_api.entity.UserEntity;
 import com.annie.p3.rental_api.exception.UserNotFoundException;
-import com.annie.p3.rental_api.exception.AuthException;
+import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.mapper.RentalMapper;
 import com.annie.p3.rental_api.repository.RentalRepository;
@@ -114,7 +114,7 @@ public class RentalService {
 		
 		// Vérifie le owner
 		if(ownerId != rental.getId()) {
-			throw new AuthException("You do not have permission to update this rental.");
+			throw new RentalAccessDeniedException("You do not have permission to update this rental.");
 		}
 
 		rental.updateDetails(request.name(), request.surface(), request.price(), request.description());
