@@ -1,6 +1,7 @@
 package com.annie.p3.rental_api.service;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -114,8 +115,8 @@ public class RentalService {
 		RentalEntity rental = rentalRepository.findById(id)
 				.orElseThrow(() -> new RentalNotFoundException(id));
 
-		// Vérifie le owner
-		if (ownerId != rental.getOwner().getId()) {
+		// Compare les valeurs des identifiants du compte authentifié et du propriétaire.
+		if (!Objects.equals(ownerId, rental.getOwner().getId())) {
 			throw new RentalAccessDeniedException("You do not have permission to update this rental.");
 		}
 

@@ -2,7 +2,7 @@
 
 API REST de gestion d’annonces de location pour le projet Chatop d’OpenClassrooms. Elle permet de créer un compte, de se connecter, de consulter des profils et des annonces, de publier ou de modifier une annonce et d’envoyer un message à propos d’une annonce.
 
-Ce README décrit la branche `develop`. Sur cette branche, la création et la modification des annonces reçoivent du JSON. L’envoi d’un fichier image à la création est développé sur la branche `feat/rental-create-multipart`.
+La création et la modification des annonces acceptent le JSON et le formulaire `multipart/form-data` envoyé par Angular. À la création en multipart, `picture` contient le fichier image. À la modification, seuls `name`, `surface`, `price` et `description` sont utilisés et l’image existante est conservée.
 
 ## Prérequis
 
@@ -156,4 +156,4 @@ Le test `contextLoads` vérifie le chargement du contexte Spring. L’artefact e
 - **Échec de connexion à MySQL** · Vérifier que le serveur écoute sur le bon port, que `chatop_db` a été initialisé et que le compte renseigné dans `.env` a accès à ce schéma.
 - **Échec au démarrage lié à `.env` ou au JWT** · Lancer Gradle depuis la racine du dépôt et vérifier la présence des trois clés. La valeur de `JWT_SECRET` doit être du Base64 valide et décoder au moins 32 octets.
 - **`401` sur une route protégée** · Vérifier l’en-tête `Authorization`. Si le jeton a expiré ou que la clé de signature a changé, récupérer un nouveau jeton via `POST /api/auth/login`.
-- **`415` lors de la création d’une annonce** · Sur `develop`, envoyer du JSON avec `Content-Type: application/json`. Un formulaire avec téléversement de fichier nécessite la branche multipart.
+- **`415` lors de la création ou de la modification d’une annonce** · Pour du JSON, utiliser `Content-Type: application/json`. Pour un `FormData` Angular, laisser le navigateur définir le `Content-Type` et son séparateur multipart.

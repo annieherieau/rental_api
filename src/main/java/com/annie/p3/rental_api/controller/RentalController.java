@@ -136,9 +136,9 @@ public class RentalController {
 		return rentalCreated(rentalService.create(request, userId));
 	}
 
-	/** Lie uniquement les champs du constructeur du formulaire. */
-	@InitBinder("rentalCreateForm")
-	void bindRentalCreateForm(WebDataBinder binder) {
+	/** Lie uniquement les champs des constructeurs des formulaires. */
+	@InitBinder({ "rentalCreateForm", "rentalUpdateForm" })
+	void bindRentalForms(WebDataBinder binder) {
 		binder.setDeclarativeBinding(true);
 	}
 
@@ -195,7 +195,7 @@ public class RentalController {
 	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */
 	@Operation(summary = "Modifier une annonce",
-			description = "Met à jour les informations de l’annonce. Cette opération est réservée à son propriétaire.")
+			description = "Modifie les informations de l’annonce en JSON ou en multipart. L’image est conservée.")
 	@ApiResponse(responseCode = "200", description = "Annonce mise à jour", useReturnTypeSchema = true)
 	@ApiResponse(responseCode = "400", description = "Corps de requête invalide",
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
@@ -215,6 +215,21 @@ public class RentalController {
 
 		// statut 200
 		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
+	}
+
+	/**
+	 * Met à jour une annonce à partir des champs texte du formulaire Angular.
+	 *
+	 * @param id identifiant de l’annonce
+	 * @param form champs à mettre à jour
+	 * @param userId identifiant de l’utilisateur authentifié
+	 * @return réponse HTTP 200 avec le message de confirmation
+	 */
+	@PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ApiMessageResponse> updateMultipart(@PathVariable("id") Integer id,
+			@Valid @ModelAttribute("rentalUpdateForm") RentalUpdateRequest form,
+			@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
+		return update(id, form, userId);
 	}
 
 	/**
