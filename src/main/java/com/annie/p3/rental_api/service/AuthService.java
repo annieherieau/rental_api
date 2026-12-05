@@ -6,10 +6,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.annie.p3.rental_api.dto.LoginRequest;
 import com.annie.p3.rental_api.dto.RegisterRequest;
-import com.annie.p3.rental_api.dto.UserResponse;
 import com.annie.p3.rental_api.entity.UserEntity;
 import com.annie.p3.rental_api.exception.AuthException;
-import com.annie.p3.rental_api.exception.UserNotFoundException;
 import com.annie.p3.rental_api.mapper.UserMapper;
 import com.annie.p3.rental_api.repository.UserRepository;
 

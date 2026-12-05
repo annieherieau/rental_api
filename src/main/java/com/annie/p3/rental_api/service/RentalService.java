@@ -11,6 +11,7 @@ import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.entity.RentalEntity;
 import com.annie.p3.rental_api.entity.UserEntity;
 import com.annie.p3.rental_api.exception.UserNotFoundException;
+import com.annie.p3.rental_api.exception.AuthException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.mapper.RentalMapper;
 import com.annie.p3.rental_api.repository.RentalRepository;
@@ -106,10 +107,15 @@ public class RentalService {
 	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */
 	@Transactional
-	public void update(Integer id, RentalUpdateRequest request) {
+	public void update(Integer id, RentalUpdateRequest request, Integer ownerId) {
 
 		RentalEntity rental = rentalRepository.findById(id)
 				.orElseThrow(() -> new RentalNotFoundException(id));
+		
+		// Vérifie le owner
+		if(ownerId != rental.getId()) {
+			throw new AuthException("You do not have permission to update this rental.");
+		}
 
 		rental.updateDetails(request.name(), request.surface(), request.price(), request.description());
 

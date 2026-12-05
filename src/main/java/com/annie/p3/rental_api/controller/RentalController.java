@@ -23,6 +23,7 @@ import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.exception.UserNotFoundException;
+import com.annie.p3.rental_api.exception.AuthException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.service.RentalService;
 
@@ -108,9 +109,9 @@ public class RentalController {
 	 */
 	@PutMapping("/{id}")
 	public ResponseEntity<ApiMessageResponse> update(@PathVariable("id") Integer id,
-			@Valid @RequestBody RentalUpdateRequest request) {
+			@Valid @RequestBody RentalUpdateRequest request, @AuthenticationPrincipal Integer userId) {
 
-		rentalService.update(id, request);
+		rentalService.update(id, request, userId);
 
 		// TODO statut 403 user n'est pas le propriétaire : faire un message
 		// statut 200
@@ -149,6 +150,17 @@ public class RentalController {
 	@ExceptionHandler(DataAccessException.class)
 	public ResponseEntity<ApiMessageResponse> handleDataAccessException(DataAccessException exception) {
 		return ResponseEntity.internalServerError().body(new ApiMessageResponse("Database operation failed"));
+	}
+	
+	/**
+	 * Renvoie une réponse HTTP 403 si l'utilisateur connecté n'est pas le propriétaire
+	 *
+	 * @param exception 
+	 * @return réponse HTTP 403 avec le message d’erreur
+	 */
+	@ExceptionHandler(AuthException.class)
+	public ResponseEntity<ApiMessageResponse> handleAuth(AuthException exception) {
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiMessageResponse(exception.getMessage()));
 	}
 
 	/**
