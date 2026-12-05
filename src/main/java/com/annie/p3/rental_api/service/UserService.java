@@ -1,0 +1,44 @@
+package com.annie.p3.rental_api.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.annie.p3.rental_api.dto.UserResponse;
+import com.annie.p3.rental_api.entity.UserEntity;
+import com.annie.p3.rental_api.exception.UserNotFoundException;
+import com.annie.p3.rental_api.mapper.UserMapper;
+import com.annie.p3.rental_api.repository.UserRepository;
+
+@Service
+@Transactional
+public class UserService {
+	/**
+	 * Repository  utilisé pour rechercher et enregistrer les utilisateurs.
+	 */
+	private final UserRepository userRepository;
+
+	/**
+	 * Mapper utilisé pour convertir les utilisateurs en DTO de réponse.
+	 */
+	private final UserMapper userMapper;
+
+	/**
+	 * Initialise le service.
+	 * 
+	 * @param userRepository Repository des utilisateurs
+	 * @param userMapper     Mapper des utilisateurs
+	 */
+	public UserService(UserRepository userRepository, UserMapper userMapper) {
+		this.userRepository = userRepository;
+		this.userMapper = userMapper;
+	}
+
+	/** Charge le profil de l'utilisateur */
+	@Transactional(readOnly = true)
+	public UserResponse profile(Integer userId) {
+		UserEntity user = userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException(userId));
+		return userMapper.toResponse(user);
+	}
+
+}
