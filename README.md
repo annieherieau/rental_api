@@ -117,11 +117,12 @@ curl -i http://localhost:8080/api/messages \
 
 | Statut | Cas géré |
 | --- | --- |
-| `400 Bad Request` | Corps illisible, validation du corps en échec ou propriétaire introuvable lors de la création d’une annonce. |
+| `400 Bad Request` | Corps illisible, données invalides, fichier `picture` absent à la création en multipart ou propriétaire introuvable. |
 | `401 Unauthorized` | Identifiants de connexion incorrects, jeton absent ou invalide sur une route protégée. |
 | `403 Forbidden` | Mise à jour refusée lorsque l’utilisateur n’est pas propriétaire. |
 | `404 Not Found` | Profil ou annonce introuvable. |
 | `409 Conflict` | Adresse e-mail déjà utilisée lors de l’inscription. |
+| `413 Content Too Large` | La taille d’un fichier ou de la requête multipart dépasse la limite configurée. |
 | `500 Internal Server Error` | Erreur d’accès à la base interceptée par le gestionnaire commun. |
 
 Les gestionnaires d’exceptions de l’application renvoient un objet JSON de la forme `{"message":"…"}`. Un `401` émis directement par Spring Security sur une route protégée comporte l’en-tête `WWW-Authenticate: Bearer`.

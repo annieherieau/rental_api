@@ -8,6 +8,8 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import com.annie.p3.rental_api.dto.ApiMessageResponse;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
@@ -57,6 +59,30 @@ public class ApiExceptionHandler {
 		}
 
 		return ResponseEntity.badRequest().body(new ApiMessageResponse(message));
+	}
+
+	/**
+	 * Signale qu’une partie obligatoire du formulaire multipart est absente.
+	 *
+	 * @param exception erreur contenant le nom de la partie manquante
+	 * @return réponse HTTP 400 avec le nom de la partie manquante
+	 */
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	public ResponseEntity<ApiMessageResponse> handleMissingPicture(MissingServletRequestPartException exception) {
+		return ResponseEntity.badRequest()
+				.body(new ApiMessageResponse("Missing required multipart part: " + exception.getRequestPartName()));
+	}
+
+	/**
+	 * Signale un dépassement de la taille autorisée pour un envoi multipart.
+	 *
+	 * @param exception erreur levée pendant la lecture de la requête multipart
+	 * @return réponse HTTP 413 avec un message générique
+	 */
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ApiMessageResponse> handleUploadTooLarge(MaxUploadSizeExceededException exception) {
+		return ResponseEntity.status(exception.getStatusCode())
+				.body(new ApiMessageResponse("Multipart upload exceeds the allowed size"));
 	}
 	
 	/**
