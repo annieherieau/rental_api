@@ -9,7 +9,7 @@ public class RentalAccessDeniedException extends RuntimeException{
 	/**
 	 * Crée une exception avec le motif de l'échec.
 	 * 
-	 * @param message
+	 * @param rentalId identifiant de l'annonce
 	 */
 	public RentalAccessDeniedException(String rentalId) {
 		super("Rental not found with id " + rentalId);
