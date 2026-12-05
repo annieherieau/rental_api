@@ -50,16 +50,16 @@ public class MessageController {
 	 * @throws UserNotFoundException si le propriétaire est introuvable
 	 */
 	@PostMapping
-	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody MessageCreateRequest request,
+	public ResponseEntity<ApiMessageResponse> send(@Valid @RequestBody MessageCreateRequest request,
 			@AuthenticationPrincipal Integer userId) {
 
-		Integer id = messageService.create(request, userId);
+		Integer id = messageService.send(request, userId);
 
 		// Uri de l'annonce crée
 		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();
 
 		// Statut 200
-		return ResponseEntity.created(location).body(new ApiMessageResponse("Message created !"));
+		return ResponseEntity.created(location).body(new ApiMessageResponse("Message send with success !"));
 	}
 
 	/**

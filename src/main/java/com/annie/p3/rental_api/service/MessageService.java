@@ -52,7 +52,7 @@ public class MessageService {
 	 * @return id identifiant de l'annonce
 	 * @throws RentalNotFoundException si l'annonce est introuvable
 	 */
-	public Integer create(MessageCreateRequest request, Integer userId) {
+	public Integer send(MessageCreateRequest request, Integer userId) {
 
 		// recherche de l'annonce
 		Integer rentalId = request.rentalId();
