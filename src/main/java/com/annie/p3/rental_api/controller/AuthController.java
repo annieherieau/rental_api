@@ -6,20 +6,27 @@ package com.annie.p3.rental_api.controller;
 import java.net.URI;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.annie.p3.rental_api.dto.ApiMessageResponse;
 import com.annie.p3.rental_api.dto.LoginRequest;
 import com.annie.p3.rental_api.dto.RegisterRequest;
+import com.annie.p3.rental_api.dto.RentalResponse;
+import com.annie.p3.rental_api.dto.TokenResponse;
+import com.annie.p3.rental_api.dto.UserResponse;
 import com.annie.p3.rental_api.exception.AuthException;
 import com.annie.p3.rental_api.service.AuthService;
+import com.annie.p3.rental_api.service.JwtService;
+import com.annie.p3.rental_api.service.UserService;
 
 import jakarta.validation.Valid;
 
@@ -35,18 +42,28 @@ public class AuthController {
 	private final AuthService authService;
 
 	/**
+	 * Service de gestion des jetons (Token) JWT
+	 */
+	private final JwtService jwtService;
+
+	private final UserService userService;
+
+	/**
 	 * Initialise le contrôleur avec le service d'authentification
 	 * 
 	 * @param authService service de gestion de l'authentification
+	 * @param jwtService  service de signature des jetons
 	 */
-	public AuthController(AuthService authService) {
+	public AuthController(AuthService authService, JwtService jwtService, UserService userService) {
 		this.authService = authService;
+		this.jwtService = jwtService;
+		this.userService = userService;
 	}
 
 	/**
 	 * Renvoie une réponse HTTP 401 si les identifiants sont incorrects
 	 *
-	 * @param erreur levée lors de l’inscription ou de la connexion
+	 * @param exception erreur levée lors de l’inscription ou de la connexion
 	 * @return réponse HTTP 401 avec le message d’erreur
 	 */
 	@ExceptionHandler(AuthException.class)
@@ -62,18 +79,13 @@ public class AuthController {
 	 * @throws AuthException si l'email existe déjà
 	 */
 	@PostMapping("/register")
-	public ResponseEntity<ApiMessageResponse> register(@Valid @RequestBody RegisterRequest request) {
+	public ResponseEntity<TokenResponse> register(@Valid @RequestBody RegisterRequest request) {
 		Integer id = authService.register(request);
 
 		// Construit l’URI du compte créé
-		URI location = ServletUriComponentsBuilder
-				.fromPath("api/user/{id}")
-				.buildAndExpand(id).toUri();
+		URI location = ServletUriComponentsBuilder.fromPath("/api/auth/me").build().toUri();
 
-		// Statut 201 + Uri
-		// TODO: renvoyer du token
-		return ResponseEntity.created(location)
-				.body(new ApiMessageResponse("User account created !"));
+		return ResponseEntity.created(location).body(new TokenResponse(jwtService.generateToken(id)));
 	}
 
 	/**
@@ -83,16 +95,19 @@ public class AuthController {
 	 * @return réponse HTTP 200 + le token
 	 */
 	@PostMapping("/login")
-	public ResponseEntity<ApiMessageResponse> login(@Valid @RequestBody LoginRequest request) {
-		authService.login(request);
-		// TODO: renvoyer du token
-		return ResponseEntity.noContent().build();
+	public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
+		Integer id = authService.login(request);
+		return ResponseEntity.ok(new TokenResponse(jwtService.generateToken(id)));
 	}
 
-	// TODO Renvoyer le profil de l’utilisateur authentifié.
-	@PostMapping("/me")
-	public ResponseEntity<Void> me() {
-		return ResponseEntity.noContent().build();
+	/**
+	 * Renvoie le profil associé au jeton présenté par le client
+	 * 
+	 * @param userId Id de l'utilisateur connecté
+	 * @return
+	 */
+	@GetMapping("/me")
+	public ResponseEntity<UserResponse> me(@AuthenticationPrincipal Integer userId) {
+		return ResponseEntity.ok(userService.profile(userId));
 	}
-
 }
