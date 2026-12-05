@@ -79,13 +79,13 @@ public class RentalService {
 	 * Enregistre une annonce après avoir vérifié l’existence du propriétaire
 	 *
 	 * @param request données de l’annonce à créer
-	 * @param ownerId Identifiant de l'utilisateur propriétaire
-	 * @return id identifiant de l'annonce créé
+	 * @param ownerId Identifiant du propriétaire (utilisateur authentifié)
+	 * @return id identifiant de l'annonce créée
 	 * @throws OwnerNotFoundException si le propriétaire est introuvable
 	 */
 	public Integer create(RentalCreateRequest request, Integer ownerId) {
 
-		// recherche du propriétaire à partir de son identifiant contenu dans la requête
+		// recherche du propriétaire (utilisateur authentifié)
 		if (!userRepository.existsById(ownerId)) {
 			throw new OwnerNotFoundException(ownerId);
 		}
@@ -104,16 +104,18 @@ public class RentalService {
 	 *
 	 * @param id      identifiant de l’annonce
 	 * @param request valeurs des champs à modifier
+	 * @param ownerId pour l’identifiant de l’utilisateur authentifié
 	 * @throws RentalNotFoundException si l’annonce est introuvable
+	 * 		et RentalAccessDeniedException pour le refus lorsque cet utilisateur n’est pas propriétaire
 	 */
 	@Transactional
 	public void update(Integer id, RentalUpdateRequest request, Integer ownerId) {
 
 		RentalEntity rental = rentalRepository.findById(id)
 				.orElseThrow(() -> new RentalNotFoundException(id));
-		
+
 		// Vérifie le owner
-		if(ownerId != rental.getOwner().getId()) {
+		if (ownerId != rental.getOwner().getId()) {
 			throw new RentalAccessDeniedException("You do not have permission to update this rental.");
 		}
 

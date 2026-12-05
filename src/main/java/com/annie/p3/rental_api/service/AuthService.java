@@ -40,7 +40,7 @@ public class AuthService {
 	 * 
 	 * @param userRepository Repository des utilisateurs
 	 * @param userMapper     Mapper des utilisateurs
-	 *  @param passwordEncoder encodeur utilisé pour hacher et vérifier les mots de passe
+	 * @param passwordEncoder encodeur utilisé pour hacher et vérifier les mots de passe
 	 */
 	public AuthService(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
 		this.userRepository = userRepository;
@@ -53,7 +53,7 @@ public class AuthService {
 	 * 
 	 * @param request données de l'utilisateur à créer
 	 * @return id identifiant de l'utilisateur créé
-	 * @throws AuthException si l'email existe déjà
+	 * @throws EmailAlreadyExistsException si l'email existe déjà
 	 */
 	public Integer register(RegisterRequest request) {
 		// si l'email existe déjà

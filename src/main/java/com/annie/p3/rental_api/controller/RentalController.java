@@ -79,13 +79,11 @@ public class RentalController {
 	 *
 	 * @param request données de l’annonce à enregistrer
 	 * @return réponse HTTP 201 avec le message de confirmation et Uri de l'annonce
-	 * @throws UserNotFoundException si le propriétaire est introuvable
+	 * @throws OwnerNotFoundException si le propriétaire est introuvable
 	 */
 	@PostMapping
 	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody RentalCreateRequest request,
 			@AuthenticationPrincipal Integer userId) {
-
-		// TODO statut 401 authentification
 
 		Integer id = rentalService.create(request, userId);
 
@@ -110,7 +108,6 @@ public class RentalController {
 
 		rentalService.update(id, request, userId);
 
-		// TODO statut 403 user n'est pas le propriétaire : faire un message
 		// statut 200
 		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
 	}
@@ -122,7 +119,7 @@ public class RentalController {
 	 * @return réponse HTTP 400 avec le message d’erreur
 	 */
 	@ExceptionHandler(OwnerNotFoundException.class)
-	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(UserNotFoundException exception) {
+	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(OwnerNotFoundException exception) {
 		return ResponseEntity.badRequest().body(new ApiMessageResponse(exception.getMessage()));
 	}
 

@@ -29,7 +29,7 @@ public class UserEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private Integer id;
-	
+
 	/** Email de l'utilisateur */
 	@Column(nullable = false, length = 255)
 	private String email;
@@ -37,11 +37,11 @@ public class UserEntity {
 	/** Nom de l'utilisateur */
 	@Column(nullable = false, length = 255)
 	private String name;
-	
+
 	/** Mot de passe de l'utilisateur. */
 	@Column(nullable = false, length = 255)
 	private String password;
-	
+
 	/** Date de création de l'utilisateur. */
 	@Column(name = "created_at")
 	private Instant createdAt;
@@ -49,11 +49,12 @@ public class UserEntity {
 	/** Date de dernière modification de l'utilisateur. */
 	@Column(name = "updated_at")
 	private Instant updatedAt;
-	
+
 	/**
 	 * Construit un nouvel utilisateur à enregistrer
-	 * @param name 		nom de l'utilisateur
-	 * @param email		email de l'uilisateur
+	 * 
+	 * @param name  nom de l'utilisateur
+	 * @param email email de l'utilisateur
 	 */
 	public UserEntity(String name, String email) {
 		this.name = name;
@@ -64,7 +65,8 @@ public class UserEntity {
 
 	/**
 	 * défini le mot de passe
-	 * @param hashedPassword mot de passe encrypté
+	 * 
+	 * @param hashedPassword mot de passe haché
 	 */
 	public void setPassword(@Nullable String hashedPassword) {
 		this.password = hashedPassword;

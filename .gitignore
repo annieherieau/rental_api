@@ -39,5 +39,5 @@ out/
 ### MacOS ###
 .DS_Store
 
-### Varibles d'environnement ###
+### Variables d'environnement ###
 .env

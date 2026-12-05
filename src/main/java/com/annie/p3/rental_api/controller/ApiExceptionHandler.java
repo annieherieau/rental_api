@@ -69,7 +69,7 @@ public class ApiExceptionHandler {
 	/**
 	 * Renvoie une réponse HTTP 404 pour un utilisateur inexistant.
 	 *
-	 * @param exception exception signalant le propriétaire introuvable
+	 * @param exception exception signalant un utilisateur inexistant
 	 * @return réponse HTTP 404 avec le message d’erreur
 	 */
 	@ExceptionHandler(UserNotFoundException.class)

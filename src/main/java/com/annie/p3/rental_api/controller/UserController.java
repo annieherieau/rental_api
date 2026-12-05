@@ -31,10 +31,10 @@ public class UserController {
 	}
 	
 	/**
-	 * Renvoie le profil associé au jeton présenté par le client
+	 * Renvoie le profil utilisateur
 	 * 
-	 * @param userId Id de l'utilisateur connecté
-	 * @return
+	 * @param id Identifiant de l'utilisateur
+	 * @return statut 200 et le profil demandé
 	 */
 	@GetMapping("/{id}")
 	public ResponseEntity<UserResponse> getUser(@PathVariable("id") Integer id) {

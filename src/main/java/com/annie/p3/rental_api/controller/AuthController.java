@@ -66,7 +66,7 @@ public class AuthController {
 	 * 
 	 * @param request données de l'inscription
 	 * @return réponse HTTP 201 avec Uri du profil et le token
-	 * @throws AuthException si l'email existe déjà
+	 * @throws EmailAlreadyExistsException si l'email existe déjà
 	 */
 	@PostMapping("/register")
 	public ResponseEntity<TokenResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -94,7 +94,7 @@ public class AuthController {
 	 * Renvoie le profil associé au jeton présenté par le client
 	 * 
 	 * @param userId Id de l'utilisateur connecté
-	 * @return
+	 * @return réponse HTTP 200 avec les données de l'utilisateur associé au jeton
 	 */
 	@GetMapping("/me")
 	public ResponseEntity<UserResponse> me(@AuthenticationPrincipal Integer userId) {
@@ -117,7 +117,7 @@ public class AuthController {
 	 * Renvoie une réponse HTTP 409 si l'email existe déjà
 	 *
 	 * @param exception erreur levée lors de l’inscription
-	 * @return réponse HTTP 403 avec le message d’erreur
+	 * @return réponse HTTP 409 avec le message d’erreur
 	 */
 	@ExceptionHandler(EmailAlreadyExistsException.class)
 	public ResponseEntity<ApiMessageResponse> handleEmailAlreadyExists(EmailAlreadyExistsException exception) {

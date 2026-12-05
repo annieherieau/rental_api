@@ -42,12 +42,12 @@ public class MessageController {
 	}
 
 	/**
-	 * Crée une message pour une annonce par l'utilisateur connecté
-	 * {@code POST /api/message}.
+	 * Crée un message pour une annonce par l'utilisateur connecté
+	 * {@code POST /api/messages}.
 	 *
-	 * @param request données de l’annonce à enregistrer
-	 * @return réponse HTTP 201 avec le message de confirmation et Uri de l'annonce
-	 * @throws UserNotFoundException si le propriétaire est introuvable
+	 * @param request données du message à enregistrer
+	 * @return réponse HTTP 201 avec le message de confirmation et Uri du message créé
+	 * @throws RentalNotFoundException si l’annonce est introuvable
 	 */
 	@PostMapping
 	public ResponseEntity<ApiMessageResponse> send(@Valid @RequestBody MessageCreateRequest request,
@@ -55,10 +55,9 @@ public class MessageController {
 
 		Integer id = messageService.send(request, userId);
 
-		// Uri de l'annonce crée
+		// Uri du message créé
 		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();
 
-		// Statut 200
 		return ResponseEntity.created(location).body(new ApiMessageResponse("Message send with success !"));
 	}
 
