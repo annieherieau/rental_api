@@ -23,4 +23,15 @@ public record RentalCreateRequest(
         @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal price,
         @Size(max = 255) String picture,
         @NotBlank @Size(max = 2000) String description) {
+
+    /**
+     * Champs texte du formulaire multipart, soumis aux mêmes règles de validation qu’en JSON.
+     * La partie fichier est reçue séparément par le contrôleur.
+     */
+    public record Form(
+            @NotBlank @Size(max = 255) String name,
+            @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal surface,
+            @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal price,
+            @NotBlank @Size(max = 2000) String description) {
+    }
 }

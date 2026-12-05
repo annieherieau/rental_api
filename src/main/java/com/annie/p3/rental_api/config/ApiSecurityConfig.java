@@ -27,8 +27,8 @@ public class ApiSecurityConfig {
     }
 
     /**
-     * Autorise l’inscription, la connexion et la lecture de la documentation sans jeton.
-     * Les routes métier protégées exigent un jeton Bearer valide.
+     * Autorise l’inscription et la connexion sans jeton.
+     * Autorise la lecture publique des images. Les autres routes exigent un jeton Bearer valide.
      *
      * @param http configuration de la sécurité HTTP
      * @param jwtService service de vérification des jetons
@@ -50,6 +50,8 @@ public class ApiSecurityConfig {
                         // Swagger UI charge ses ressources et la description OpenAPI sans jeton.
                         .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
+                        // Le navigateur charge les images via <img>, sans en-tête Authorization.
+                        .requestMatchers(HttpMethod.GET, "/api/rentals/pictures/*").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), AnonymousAuthenticationFilter.class);
 

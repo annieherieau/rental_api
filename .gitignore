@@ -41,3 +41,6 @@ out/
 
 ### Variables d'environnement ###
 .env
+
+### Images téléversées pour les annonces ###
+/rental-pictures/

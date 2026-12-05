@@ -4,14 +4,25 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.annie.p3.rental_api.dto.ApiMessageResponse;
@@ -21,6 +32,7 @@ import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.exception.OwnerNotFoundException;
 import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
+import com.annie.p3.rental_api.service.RentalPictureStorage;
 import com.annie.p3.rental_api.service.RentalService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,12 +43,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
 import jakarta.validation.Valid;
-
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * Expose les routes REST de gestion des annonces de location et délègue les
@@ -53,13 +60,18 @@ public class RentalController {
 	 */
 	private final RentalService rentalService;
 
+	/** Stockage des images envoyées avec les annonces. */
+	private final RentalPictureStorage pictureStorage;
+
 	/**
 	 * Initialise le contrôleur avec le service de gestion des annonces.
 	 * 
 	 * @param rentalService service de gestion des annonces
+	 * @param pictureStorage stockage local des images
 	 */
-	public RentalController(RentalService rentalService) {
+	public RentalController(RentalService rentalService, RentalPictureStorage pictureStorage) {
 		this.rentalService = rentalService;
+		this.pictureStorage = pictureStorage;
 	}
 
 	/**
@@ -101,7 +113,7 @@ public class RentalController {
 	}
 
 	/**
-	 * Crée une annonce pour {@code POST /api/rentals}.
+	 * Crée une annonce à partir d’un corps JSON pour {@code POST /api/rentals}.
 	 *
 	 * @param request données de l’annonce à enregistrer
 	 * @param userId identifiant du propriétaire authentifié
@@ -121,13 +133,55 @@ public class RentalController {
 	@PostMapping
 	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody RentalCreateRequest request,
 			@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
+		return rentalCreated(rentalService.create(request, userId));
+	}
 
-		Integer id = rentalService.create(request, userId);
+	/** Lie uniquement les champs du constructeur du formulaire. */
+	@InitBinder("rentalCreateForm")
+	void bindRentalCreateForm(WebDataBinder binder) {
+		binder.setDeclarativeBinding(true);
+	}
 
-		// Uri de l'annonce crée
+	/**
+	 * Crée une annonce à partir du formulaire multipart envoyé par Angular.
+	 *
+	 * @param form champs texte validés avant l’enregistrement de l’image
+	 * @param picture fichier image fourni dans la partie {@code picture}
+	 * @param userId identifiant du propriétaire authentifié
+	 * @return réponse HTTP 201 avec l’URI de l’annonce
+	 */
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ApiMessageResponse> createMultipart(
+			@Valid @ModelAttribute("rentalCreateForm") RentalCreateRequest.Form form,
+			@RequestParam("picture") MultipartFile picture, @AuthenticationPrincipal Integer userId) {
+		String filename = pictureStorage.store(picture);
+		// Un chemin relatif à l’origine passe par le même proxy Angular que les autres appels à l’API.
+		String pictureUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
+				.path("/api/rentals/pictures/{filename}").buildAndExpand(filename).toUri().getRawPath();
+		RentalCreateRequest request = new RentalCreateRequest(form.name(), form.surface(), form.price(),
+				pictureUrl, form.description());
+		Integer id;
+		try {
+			id = rentalService.create(request, userId);
+		} catch (RuntimeException exception) {
+			// Évite de laisser une image sur disque si la création en base échoue.
+			pictureStorage.discard(filename, exception);
+			throw exception;
+		}
+		return rentalCreated(id);
+	}
+
+	/** Sert une image stockée avec son type MIME ou renvoie HTTP 404. */
+	@GetMapping("/pictures/{filename}")
+	public ResponseEntity<Resource> getPicture(@PathVariable("filename") String filename) {
+		return pictureStorage.find(filename)
+				.map(picture -> ResponseEntity.ok().contentType(picture.mediaType()).body(picture.resource()))
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	}
+
+	/** Construit la réponse HTTP 201 commune aux deux formats de création. */
+	private ResponseEntity<ApiMessageResponse> rentalCreated(Integer id) {
 		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();
-
-		// Statut 201
 		return ResponseEntity.created(location).body(new ApiMessageResponse("Rental created !"));
 	}
 
