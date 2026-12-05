@@ -18,7 +18,6 @@ import com.annie.p3.rental_api.dto.ApiMessageResponse;
 import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
-import com.annie.p3.rental_api.exception.UserNotFoundException;
 import com.annie.p3.rental_api.exception.OwnerNotFoundException;
 import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;

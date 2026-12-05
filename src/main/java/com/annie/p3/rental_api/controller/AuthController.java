@@ -13,14 +13,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.annie.p3.rental_api.dto.ApiMessageResponse;
 import com.annie.p3.rental_api.dto.LoginRequest;
 import com.annie.p3.rental_api.dto.RegisterRequest;
-import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.TokenResponse;
 import com.annie.p3.rental_api.dto.UserResponse;
 import com.annie.p3.rental_api.exception.AuthException;

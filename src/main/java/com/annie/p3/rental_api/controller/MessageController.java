@@ -2,10 +2,8 @@ package com.annie.p3.rental_api.controller;
 
 import java.net.URI;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,7 +13,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.annie.p3.rental_api.dto.ApiMessageResponse;
 import com.annie.p3.rental_api.dto.MessageCreateRequest;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
-import com.annie.p3.rental_api.exception.UserNotFoundException;
 import com.annie.p3.rental_api.service.MessageService;
 
 import jakarta.validation.Valid;
