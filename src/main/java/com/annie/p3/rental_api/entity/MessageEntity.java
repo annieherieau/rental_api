@@ -58,4 +58,19 @@ public class MessageEntity {
 	@Column(name = "updated_at")
 	private Instant updatedAt;
 
+	/**
+	 * Construit un message associé à son auteur et à son annonce.
+	 *
+	 * @param message corps du message
+	 * @param user auteur du message
+	 * @param rental annonce concernée
+	 */
+	public MessageEntity(String message, UserEntity user, RentalEntity rental) {
+		this.message = message;
+		this.user = user;
+		this.rental = rental;
+		this.createdAt = Instant.now();
+		this.updatedAt = this.createdAt;
+	}
+
 }
