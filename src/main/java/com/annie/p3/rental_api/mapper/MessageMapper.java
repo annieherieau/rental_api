@@ -1,5 +1,6 @@
 package com.annie.p3.rental_api.mapper;
 
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -22,9 +23,10 @@ public interface MessageMapper {
 	 * @param rental annonce concernée
 	 * @return message prêt à être enregistré
 	 */
-	@Mapping(source = "request.message", target = "message")
-	@Mapping(source = "user", target = "user")
-	@Mapping(source = "rental", target = "rental")
+	@BeanMapping(ignoreByDefault = true)
+	@Mapping(target = "message", source = "request.message")
+	@Mapping(target = "user", source = "user")
+	@Mapping(target = "rental", source = "rental")
 	MessageEntity toEntity(MessageCreateRequest request, UserEntity user, RentalEntity rental);
 
 

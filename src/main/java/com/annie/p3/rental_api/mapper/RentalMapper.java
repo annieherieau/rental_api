@@ -2,6 +2,7 @@ package com.annie.p3.rental_api.mapper;
 
 import java.util.List;
 
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -22,7 +23,16 @@ public interface RentalMapper {
      * @param rental annonce à convertir
      * @return DTO de l’annonce
      */
-    @Mapping(source = "owner.id", target = "ownerId")
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "name", source = "name")
+    @Mapping(target = "surface", source = "surface")
+    @Mapping(target = "price", source = "price")
+    @Mapping(target = "picture", source = "picture")
+    @Mapping(target = "description", source = "description")
+    @Mapping(target = "ownerId", source = "owner.id")
+    @Mapping(target = "createdAt", source = "createdAt")
+    @Mapping(target = "updatedAt", source = "updatedAt")
     RentalResponse toResponse(RentalEntity rental);
 
     /**
@@ -43,7 +53,12 @@ public interface RentalMapper {
      * @param owner propriétaire de l’annonce
      * @return entité prête à être initialisée par le service
      */
-    @Mapping(source = "request.name", target = "name")
-    @Mapping(source = "owner", target = "owner")
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "name", source = "request.name")
+    @Mapping(target = "surface", source = "request.surface")
+    @Mapping(target = "price", source = "request.price")
+    @Mapping(target = "picture", source = "request.picture")
+    @Mapping(target = "description", source = "request.description")
+    @Mapping(target = "owner", source = "owner")
     RentalEntity toEntity(RentalCreateRequest request, UserEntity owner);
 }
