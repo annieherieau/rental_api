@@ -1,5 +1,7 @@
 package com.annie.p3.rental_api.service;
 
+import java.util.Optional;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +28,7 @@ public class AuthService {
 	private final PasswordEncoder passwordEncoder;
 
 	/**
-	 * Repository  utilisé pour rechercher et enregistrer les utilisateurs.
+	 * Repository utilisé pour rechercher et enregistrer les utilisateurs.
 	 */
 	private final UserRepository userRepository;
 
@@ -38,9 +40,10 @@ public class AuthService {
 	/**
 	 * Initialise le service.
 	 * 
-	 * @param userRepository Repository des utilisateurs
-	 * @param userMapper     Mapper des utilisateurs
-	 * @param passwordEncoder encodeur utilisé pour hacher et vérifier les mots de passe
+	 * @param userRepository  Repository des utilisateurs
+	 * @param userMapper      Mapper des utilisateurs
+	 * @param passwordEncoder encodeur utilisé pour hacher et vérifier les mots de
+	 *                        passe
 	 */
 	public AuthService(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
 		this.userRepository = userRepository;
@@ -57,23 +60,29 @@ public class AuthService {
 	 */
 	public Integer register(RegisterRequest request) {
 		// si l'email existe déjà
-		if (userRepository.findByEmail(request.email()).isPresent()) {
+		if (userRepository.existsByEmail(request.email())) {
 			throw new EmailAlreadyExistsException();
 		}
 
-		// création de l'entité
-		UserEntity user = userMapper.toEntity(request);
-
-		// Hasher le mot de passe
-		user.setPassword(this.hashPassword(request.password()));
-
-		// Enregistre l'utilisateur et renvoie son identifiant
-		return userRepository.save(user).getId();
-
+		return Optional.of(request)
+				// création de l'entité
+				.map(userMapper::toEntity)
+				// Hasher le mot de passe
+				.map(user -> {
+					user.setPassword(hashPassword(request.password()));
+					return user;
+				})
+				// Enregistre l'utilisateur
+				.map(userRepository::save)
+				// renvoi de l'identifiant
+				.map(UserEntity::getId)
+				.orElseThrow(() -> new IllegalStateException(
+						"Registration did not produce a user ID"));
 	}
 
 	/**
-	 * Vérifie les identifiants de connexion.
+	 * Renvoie l’identifiant de l’utilisateur si ses identifiants sont
+	 * corrects.
 	 *
 	 * @param request identifiants fournis par l’utilisateur
 	 * @return identifiant du compte authentifié
@@ -81,16 +90,10 @@ public class AuthService {
 	 */
 	public Integer login(LoginRequest request) {
 
-		UserEntity user = userRepository.findByEmail(request.email())
+		return userRepository.findPasswordByEmail(request.email())
+				.filter(credentials -> isValidPassword(request.password(), credentials.getPassword()))
+				.map(UserRepository.LoginCredentials::getId)
 				.orElseThrow(() -> new AuthException("Invalid credentials"));
-
-		// Vérification du mot de passe
-		boolean isValidPassword = this.isValidPassword(request.password(), user.getPassword());
-		if (!isValidPassword) {
-			throw new AuthException("Invalid credentials");
-		}
-
-		return user.getId();
 	}
 
 	/**
@@ -106,7 +109,7 @@ public class AuthService {
 	/**
 	 * Vérifie que le mot de passe saisi correspond au hash enregistré
 	 * 
-	 * @param rawPassword  mot de passe saisi en clair
+	 * @param rawPassword    mot de passe saisi en clair
 	 * @param storedPassword hash du mot de passe enregistré en bdd
 	 * @return {@code true} si le mot de passe correspond
 	 */
