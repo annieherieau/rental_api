@@ -4,10 +4,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,7 +17,6 @@ import com.annie.p3.rental_api.dto.RentalCreateRequest;
 import com.annie.p3.rental_api.dto.RentalResponse;
 import com.annie.p3.rental_api.dto.RentalUpdateRequest;
 import com.annie.p3.rental_api.exception.OwnerNotFoundException;
-import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.service.RentalService;
 
@@ -126,8 +123,6 @@ public class RentalController {
 
 		// Uri de l'annonce crée
 		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();
-
-		// Statut 201
 		return ResponseEntity.created(location).body(new ApiMessageResponse("Rental created !"));
 	}
 
@@ -158,30 +153,6 @@ public class RentalController {
 			@Valid @RequestBody RentalUpdateRequest request, @Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
 
 		rentalService.update(id, request, userId);
-
-		// statut 200
 		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
-	}
-
-	/**
-	 * Renvoie une réponse HTTP 400 pour un propriétaire inexistant.
-	 *
-	 * @param exception exception signalant le propriétaire introuvable
-	 * @return réponse HTTP 400 avec le message d’erreur
-	 */
-	@ExceptionHandler(OwnerNotFoundException.class)
-	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(OwnerNotFoundException exception) {
-		return ResponseEntity.badRequest().body(new ApiMessageResponse(exception.getMessage()));
-	}
-
-	/**
-	 * Renvoie une réponse HTTP 403 si l'utilisateur connecté n'est pas le propriétaire
-	 *
-	 * @param exception erreur signalant une modification refusée
-	 * @return réponse HTTP 403 avec le message d’erreur
-	 */
-	@ExceptionHandler(RentalAccessDeniedException.class)
-	public ResponseEntity<ApiMessageResponse> handleRentalAccessDenied(RentalAccessDeniedException exception) {
-		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiMessageResponse(exception.getMessage()));
 	}
 }

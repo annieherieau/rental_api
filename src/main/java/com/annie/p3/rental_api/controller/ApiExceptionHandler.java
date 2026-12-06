@@ -10,6 +10,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.annie.p3.rental_api.dto.ApiMessageResponse;
+import com.annie.p3.rental_api.exception.AuthException;
+import com.annie.p3.rental_api.exception.EmailAlreadyExistsException;
+import com.annie.p3.rental_api.exception.OwnerNotFoundException;
+import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.exception.UserNotFoundException;
 
@@ -79,5 +83,49 @@ public class ApiExceptionHandler {
 	@ExceptionHandler(UserNotFoundException.class)
 	public ResponseEntity<ApiMessageResponse> handleUserNotFound(UserNotFoundException exception) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiMessageResponse(exception.getMessage()));
+	}
+
+	/**
+	 * Renvoie une réponse HTTP 401 si les identifiants sont incorrects
+	 *
+	 * @param exception erreur levée lors de l’inscription ou de la connexion
+	 * @return réponse HTTP 401 avec le message d’erreur
+	 */
+	@ExceptionHandler(AuthException.class)
+	public ResponseEntity<ApiMessageResponse> handleAuth(AuthException exception) {
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiMessageResponse(exception.getMessage()));
+	}
+
+	/**
+	 * Renvoie une réponse HTTP 409 si l'email existe déjà
+	 *
+	 * @param exception erreur levée lors de l’inscription
+	 * @return réponse HTTP 409 avec le message d’erreur
+	 */
+	@ExceptionHandler(EmailAlreadyExistsException.class)
+	public ResponseEntity<ApiMessageResponse> handleEmailAlreadyExists(EmailAlreadyExistsException exception) {
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiMessageResponse(exception.getMessage()));
+	}
+
+	/**
+	 * Renvoie une réponse HTTP 400 pour un propriétaire inexistant.
+	 *
+	 * @param exception exception signalant le propriétaire introuvable
+	 * @return réponse HTTP 400 avec le message d’erreur
+	 */
+	@ExceptionHandler(OwnerNotFoundException.class)
+	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(OwnerNotFoundException exception) {
+		return ResponseEntity.badRequest().body(new ApiMessageResponse(exception.getMessage()));
+	}
+
+	/**
+	 * Renvoie une réponse HTTP 403 si l'utilisateur connecté n'est pas le propriétaire
+	 *
+	 * @param exception erreur signalant une modification refusée
+	 * @return réponse HTTP 403 avec le message d’erreur
+	 */
+	@ExceptionHandler(RentalAccessDeniedException.class)
+	public ResponseEntity<ApiMessageResponse> handleRentalAccessDenied(RentalAccessDeniedException exception) {
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiMessageResponse(exception.getMessage()));
 	}
 }
