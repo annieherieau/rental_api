@@ -1,5 +1,7 @@
 package com.annie.p3.rental_api.service;
 
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +23,7 @@ public class MessageService {
 	/** Repository utilisé pour gérer message sur les annonce. */
 	private final MessageRepository messageRepository;
 
-	/** Repository utilisé pour lire et enregistrer les annonces. */
+	/** Rository utilisé pour gérer les annonces */
 	private final RentalRepository rentalRepository;
 
 	/** Repository utilisé pour obtenir une référence à l’auteur du message . */
@@ -33,10 +35,12 @@ public class MessageService {
 	/**
 	 * Initialise le service.
 	 *
-	 * @param messageRepository Repository utilisé pour gérer message sur les annonce
-	 * @param rentalRepository Repository utilisé pour gérer les annonces
-	 * @param messageMapper Mapping des messages
-	 * @param userRepository Repository utilisé pour rechercher le propriétaire d’une annonce
+	 * @param messageRepository Repository utilisé pour gérer message sur les
+	 *                          annonce
+	 * @param rentalRepository  Repository utilisé pour gérer les annonces
+	 * @param messageMapper     Mapping des messages
+	 * @param userRepository    Repository utilisé pour rechercher le propriétaire
+	 *                          d’une annonce
 	 */
 	public MessageService(MessageRepository messageRepository, RentalRepository rentalRepository,
 			MessageMapper messageMapper, UserRepository userRepository) {
@@ -62,11 +66,14 @@ public class MessageService {
 				.orElseThrow(() -> new RentalNotFoundException(rentalId));
 
 		// création de l'entité et association avec l'utilisateur
-		UserEntity user = userRepository.getReferenceById(userId);
-		MessageEntity message = messageMapper.toEntity(request, user, rental);
+		UserEntity author = userRepository.getReferenceById(userId);
 
-		// Enregistre le message et renvoie son identifiant
-		return messageRepository.save(message).getId();
+		return Optional.of(request)
+				.map(messageRequest -> messageMapper.toEntity(messageRequest, author, rental))
+				.map(messageRepository::save)
+				.map(MessageEntity::getId)
+				.orElseThrow(() -> new IllegalStateException(
+						"Message creation did not produce a message ID"));
 
 	}
 

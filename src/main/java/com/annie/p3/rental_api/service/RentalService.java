@@ -1,6 +1,8 @@
 package com.annie.p3.rental_api.service;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,7 +64,7 @@ public class RentalService {
 	}
 
 	/**
-	 * Recherche une annonce par son identifiant et la convertit en DTO de réponse.
+	 * Recherche une annonce et la convertit en DTO de réponse.
 	 *
 	 * @param id identifiant de l’annonce
 	 * @return DTO de l’annonce
@@ -70,9 +72,9 @@ public class RentalService {
 	 */
 	@Transactional(readOnly = true)
 	public RentalResponse findById(Integer id) {
-		RentalEntity rental = rentalRepository.findById(id)
+		return rentalRepository.findById(id)
+				.map(rentalMapper::toResponse)
 				.orElseThrow(() -> new RentalNotFoundException(id));
-		return rentalMapper.toResponse(rental);
 	}
 
 	/**
@@ -92,10 +94,13 @@ public class RentalService {
 
 		// création de l'entité et association avec le propriétaire
 		UserEntity owner = userRepository.getReferenceById(ownerId);
-		RentalEntity rental = rentalMapper.toEntity(request, owner);
 
-		// Enregistre l'annonce et renvoie son identifiant
-		return rentalRepository.save(rental).getId();
+		return Optional.of(request)
+				.map(rentalRequest -> rentalMapper.toEntity(rentalRequest, owner))
+				.map(rentalRepository::save)
+				.map(RentalEntity::getId)
+				.orElseThrow(() -> new IllegalStateException(
+						"Rental creation did not produce a rental ID"));
 
 	}
 
@@ -106,7 +111,9 @@ public class RentalService {
 	 * @param request valeurs des champs à modifier
 	 * @param ownerId pour l’identifiant de l’utilisateur authentifié
 	 * @throws RentalNotFoundException si l’annonce est introuvable
-	 * 		et RentalAccessDeniedException pour le refus lorsque cet utilisateur n’est pas propriétaire
+	 *                                 et RentalAccessDeniedException pour le refus
+	 *                                 lorsque cet utilisateur n’est pas
+	 *                                 propriétaire
 	 */
 	@Transactional
 	public void update(Integer id, RentalUpdateRequest request, Integer ownerId) {
@@ -115,8 +122,9 @@ public class RentalService {
 				.orElseThrow(() -> new RentalNotFoundException(id));
 
 		// Vérifie le owner
-		if (ownerId != rental.getOwner().getId()) {
-			throw new RentalAccessDeniedException("You do not have permission to update this rental.");
+		if (!Objects.equals(ownerId, rental.getOwner().getId())) {
+			throw new RentalAccessDeniedException(
+					"You do not have permission to update this rental.");
 		}
 
 		rental.updateDetails(request.name(), request.surface(), request.price(), request.description());
