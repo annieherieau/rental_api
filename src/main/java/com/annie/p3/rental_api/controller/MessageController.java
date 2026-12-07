@@ -25,6 +25,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Expose les routes REST de l'utilisateur
@@ -33,6 +34,7 @@ import jakarta.validation.Valid;
 @SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/messages")
+@Slf4j
 public class MessageController {
 
 	/**
@@ -75,6 +77,7 @@ public class MessageController {
 			@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
 
 		Integer id = messageService.send(request, userId);
+		log.info("Message saved (id={})", id);
 
 		// Uri du message créé
 		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();

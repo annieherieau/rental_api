@@ -8,6 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -28,12 +31,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
 import jakarta.validation.Valid;
-
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Expose les routes REST de gestion des annonces de location et délègue les
@@ -43,6 +42,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/rentals")
+@Slf4j
 public class RentalController {
 
 	/**
@@ -73,7 +73,9 @@ public class RentalController {
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@GetMapping
 	public Map<String, List<RentalResponse>> listRentals() {
-		return Map.of("rentals", rentalService.findAll());
+		List<RentalResponse> rentals = rentalService.findAll();
+		log.debug("Rentals listed (count={})", rentals.size());
+		return Map.of("rentals", rentals);
 	}
 
 	/**
@@ -94,7 +96,9 @@ public class RentalController {
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@GetMapping("/{id}")
 	public ResponseEntity<RentalResponse> getOne(@PathVariable("id") Integer id) {
-		return ResponseEntity.ok(rentalService.findById(id));
+		RentalResponse rental = rentalService.findById(id);
+		log.debug("Rental retrieved (id={})", id);
+		return ResponseEntity.ok(rental);
 	}
 
 	/**
@@ -120,6 +124,7 @@ public class RentalController {
 			@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
 
 		Integer id = rentalService.create(request, userId);
+		log.info("Rental created (id={})", id);
 
 		// Uri de l'annonce crée
 		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();
@@ -153,6 +158,7 @@ public class RentalController {
 			@Valid @RequestBody RentalUpdateRequest request, @Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
 
 		rentalService.update(id, request, userId);
+		log.info("Rental updated (id={})", id);
 		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
 	}
 }

@@ -31,6 +31,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Expose les routes REST d'authentification
@@ -38,6 +39,7 @@ import jakarta.validation.Valid;
 @Tag(name = "Authentification")
 @RestController
 @RequestMapping("/api/auth")
+@Slf4j
 public class AuthController {
 	/**
 	 * Service auquel le contrôleur délègue les opérations d'authentification
@@ -84,6 +86,7 @@ public class AuthController {
 	@PostMapping("/register")
 	public ResponseEntity<TokenResponse> register(@Valid @RequestBody RegisterRequest request) {
 		Integer id = authService.register(request);
+		log.info("Account created (id={})", id);
 
 		// Construit l’URI du compte créé
 		URI location = ServletUriComponentsBuilder.fromPath("/api/auth/me").build().toUri();
@@ -109,7 +112,9 @@ public class AuthController {
 	@PostMapping("/login")
 	public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
 		Integer id = authService.login(request);
-		return ResponseEntity.ok(new TokenResponse(jwtService.generateToken(id)));
+		TokenResponse response = new TokenResponse(jwtService.generateToken(id));
+		log.debug("Login succeeded (id={})", id);
+		return ResponseEntity.ok(response);
 	}
 
 	/**

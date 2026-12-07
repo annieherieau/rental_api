@@ -15,8 +15,10 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 
 /** Identifie le compte à partir du jeton Bearer envoyé par le client. */
+@Slf4j
 class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
@@ -57,6 +59,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
         } catch (JwtException | IllegalArgumentException exception) {
             // La requête reste anonyme et sera refusée si la route est protégée.
             SecurityContextHolder.clearContext();
+            log.debug("JWT authentication skipped (cause={})", exception.getClass().getSimpleName());
         }
     }
 }

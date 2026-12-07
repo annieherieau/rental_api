@@ -1,5 +1,7 @@
 package com.annie.p3.rental_api.controller;
 
+import java.util.Arrays;
+
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,8 +19,11 @@ import com.annie.p3.rental_api.exception.RentalAccessDeniedException;
 import com.annie.p3.rental_api.exception.RentalNotFoundException;
 import com.annie.p3.rental_api.exception.UserNotFoundException;
 
+import lombok.extern.slf4j.Slf4j;
+
 /** Convertit les erreurs communes des contrôleurs REST en réponses HTTP. */
 @RestControllerAdvice
+@Slf4j
 public class ApiExceptionHandler {
 
 	/** Initialise le gestionnaire commun des erreurs REST. */
@@ -34,6 +39,10 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(DataAccessException.class)
 	public ResponseEntity<ApiMessageResponse> handleDataAccess(DataAccessException exception) {
+		// Les messages du pilote peuvent contenir des valeurs issues de la requête.
+		log.error("Database operation failed (type={}, cause={}, trace={})",
+				exception.getClass().getSimpleName(), exception.getMostSpecificCause().getClass().getSimpleName(),
+				Arrays.toString(exception.getStackTrace()));
 		return ResponseEntity.internalServerError().body(new ApiMessageResponse("Database operation failed"));
 	}
 
@@ -93,6 +102,7 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(AuthException.class)
 	public ResponseEntity<ApiMessageResponse> handleAuth(AuthException exception) {
+		log.debug("Login denied");
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiMessageResponse(exception.getMessage()));
 	}
 
@@ -126,6 +136,7 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(RentalAccessDeniedException.class)
 	public ResponseEntity<ApiMessageResponse> handleRentalAccessDenied(RentalAccessDeniedException exception) {
+		log.debug("Rental update denied");
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiMessageResponse(exception.getMessage()));
 	}
 }

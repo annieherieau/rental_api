@@ -9,9 +9,12 @@ import com.annie.p3.rental_api.exception.UserNotFoundException;
 import com.annie.p3.rental_api.mapper.UserMapper;
 import com.annie.p3.rental_api.repository.UserRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
 /** Charge les profils utilisateur et les convertit en réponses de l’API. */
 @Service
 @Transactional
+@Slf4j
 public class UserService {
 	/**
 	 * Repository utilisé pour rechercher et enregistrer les utilisateurs.
@@ -45,7 +48,9 @@ public class UserService {
 	public UserResponse profile(Integer userId) {
 		UserEntity user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException(userId));
-		return userMapper.toResponse(user);
+		UserResponse response = userMapper.toResponse(user);
+		log.debug("User profile retrieved (id={})", userId);
+		return response;
 	}
 
 }
