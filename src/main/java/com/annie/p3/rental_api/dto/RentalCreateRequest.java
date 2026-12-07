@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Size;
  * @param name nom de l’annonce
  * @param surface surface du logement
  * @param price prix de la location
- * @param picture URL facultative de l’image
+ * @param picture URL facultative fournie en JSON ou chemin de l’image stockée lors d’une création multipart
  * @param description description du logement
  */
 public record RentalCreateRequest(
@@ -23,4 +23,20 @@ public record RentalCreateRequest(
         @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal price,
         @Size(max = 255) String picture,
         @NotBlank @Size(max = 2000) String description) {
+
+    /**
+     * Champs texte du formulaire multipart, soumis aux mêmes règles de validation qu’en JSON.
+     * La partie fichier est reçue séparément par le contrôleur.
+     *
+     * @param name nom de l’annonce
+     * @param surface surface du logement
+     * @param price prix de la location
+     * @param description description du logement
+     */
+    public record Form(
+            @NotBlank @Size(max = 255) String name,
+            @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal surface,
+            @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal price,
+            @NotBlank @Size(max = 2000) String description) {
+    }
 }

@@ -2,7 +2,7 @@
 
 API REST de gestion d’annonces de location pour le projet Chatop d’OpenClassrooms. Elle permet de créer un compte, de se connecter, de consulter des profils et des annonces, de publier ou de modifier une annonce et d’envoyer un message à propos d’une annonce.
 
-Ce README décrit la branche `develop`. Sur cette branche, la création et la modification des annonces reçoivent du JSON. L’envoi d’un fichier image à la création est développé sur la branche `feat/rental-create-multipart`.
+La création et la modification des annonces acceptent le JSON et le formulaire `multipart/form-data` envoyé par Angular. À la création en multipart, `picture` contient le fichier image. À la modification, seuls `name`, `surface`, `price` et `description` sont utilisés et l’image existante est conservée.
 
 ## Prérequis
 
@@ -117,11 +117,12 @@ curl -i http://localhost:8080/api/messages \
 
 | Statut | Cas géré |
 | --- | --- |
-| `400 Bad Request` | Corps illisible, validation du corps en échec ou propriétaire introuvable lors de la création d’une annonce. |
+| `400 Bad Request` | Corps illisible, données invalides, fichier `picture` absent à la création en multipart ou propriétaire introuvable. |
 | `401 Unauthorized` | Identifiants de connexion incorrects, jeton absent ou invalide sur une route protégée. |
 | `403 Forbidden` | Mise à jour refusée lorsque l’utilisateur n’est pas propriétaire. |
 | `404 Not Found` | Profil ou annonce introuvable. |
 | `409 Conflict` | Adresse e-mail déjà utilisée lors de l’inscription. |
+| `413 Content Too Large` | La taille d’un fichier ou de la requête multipart dépasse la limite configurée. |
 | `500 Internal Server Error` | Erreur d’accès à la base interceptée par le gestionnaire commun. |
 
 Les gestionnaires d’exceptions de l’application renvoient un objet JSON de la forme `{"message":"…"}`. Un `401` émis directement par Spring Security sur une route protégée comporte l’en-tête `WWW-Authenticate: Bearer`.
@@ -156,4 +157,4 @@ Le test `contextLoads` vérifie le chargement du contexte Spring. L’artefact e
 - **Échec de connexion à MySQL** · Vérifier que le serveur écoute sur le bon port, que `chatop_db` a été initialisé et que le compte renseigné dans `.env` a accès à ce schéma.
 - **Échec au démarrage lié à `.env` ou au JWT** · Lancer Gradle depuis la racine du dépôt et vérifier la présence des trois clés. La valeur de `JWT_SECRET` doit être du Base64 valide et décoder au moins 32 octets.
 - **`401` sur une route protégée** · Vérifier l’en-tête `Authorization`. Si le jeton a expiré ou que la clé de signature a changé, récupérer un nouveau jeton via `POST /api/auth/login`.
-- **`415` lors de la création d’une annonce** · Sur `develop`, envoyer du JSON avec `Content-Type: application/json`. Un formulaire avec téléversement de fichier nécessite la branche multipart.
+- **`415` lors de la création ou de la modification d’une annonce** · Pour du JSON, utiliser `Content-Type: application/json`. Pour un `FormData` Angular, laisser le navigateur définir le `Content-Type` et son séparateur multipart.
