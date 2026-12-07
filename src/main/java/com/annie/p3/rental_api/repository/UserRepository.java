@@ -23,6 +23,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Integer> {
 	 */
 	interface LoginCredentials {
 		Integer getId();
+
 		String getPassword();
 	}
 

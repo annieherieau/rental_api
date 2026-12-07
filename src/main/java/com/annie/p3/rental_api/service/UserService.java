@@ -14,7 +14,7 @@ import com.annie.p3.rental_api.repository.UserRepository;
 @Transactional
 public class UserService {
 	/**
-	 * Repository  utilisé pour rechercher et enregistrer les utilisateurs.
+	 * Repository utilisé pour rechercher et enregistrer les utilisateurs.
 	 */
 	private final UserRepository userRepository;
 

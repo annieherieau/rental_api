@@ -14,13 +14,14 @@ import com.annie.p3.rental_api.entity.UserEntity;
  */
 @Mapper(componentModel = "spring")
 public interface MessageMapper {
-	
+
 	/**
-	 * Construit un message à partir de la requête et des entités chargées par le service.
+	 * Construit un message à partir de la requête et des entités chargées par le
+	 * service.
 	 *
 	 * @param request données du message
-	 * @param user auteur authentifié
-	 * @param rental annonce concernée
+	 * @param user    auteur authentifié
+	 * @param rental  annonce concernée
 	 * @return message prêt à être enregistré
 	 */
 	@BeanMapping(ignoreByDefault = true)
@@ -28,7 +29,5 @@ public interface MessageMapper {
 	@Mapping(target = "user", source = "user")
 	@Mapping(target = "rental", source = "rental")
 	MessageEntity toEntity(MessageCreateRequest request, UserEntity user, RentalEntity rental);
-
-
 
 }

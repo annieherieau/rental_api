@@ -12,7 +12,8 @@ import com.annie.p3.rental_api.entity.RentalEntity;
 import com.annie.p3.rental_api.entity.UserEntity;
 
 /**
- * Convertit les annonces en DTO de réponse et les demandes de création en entités.
+ * Convertit les annonces en DTO de réponse et les demandes de création en
+ * entités.
  */
 @Mapper(componentModel = "spring")
 public interface RentalMapper {
@@ -46,11 +47,11 @@ public interface RentalMapper {
 
     /**
      * Construit une nouvelle entité à partir de 2 objets :
-     * - la requête contenant les données de création 
+     * - la requête contenant les données de création
      * - l'utilisateur propriétaire retrouvé grâce à son identifiant
      *
      * @param request données de l’annonce
-     * @param owner propriétaire de l’annonce
+     * @param owner   propriétaire de l’annonce
      * @return entité prête à être initialisée par le service
      */
     @BeanMapping(ignoreByDefault = true)

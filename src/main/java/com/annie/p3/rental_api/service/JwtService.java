@@ -27,7 +27,7 @@ public class JwtService {
     /**
      * Prépare la clé de signature et configure la vérification en HS256.
      *
-     * @param secret clé de signature encodée en Base64
+     * @param secret     clé de signature encodée en Base64
      * @param expiration durée de validité des jetons
      */
     public JwtService(@Value("${app.jwt.secret}") String secret,

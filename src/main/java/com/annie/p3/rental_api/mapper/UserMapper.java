@@ -7,8 +7,8 @@ import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import com.annie.p3.rental_api.dto.UserResponse;
 import com.annie.p3.rental_api.dto.RegisterRequest;
+import com.annie.p3.rental_api.dto.UserResponse;
 import com.annie.p3.rental_api.entity.UserEntity;
 
 /**

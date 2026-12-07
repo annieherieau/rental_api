@@ -27,10 +27,11 @@ public class ApiSecurityConfig {
     }
 
     /**
-     * Autorise l’inscription, la connexion et la lecture de la documentation sans jeton.
+     * Autorise l’inscription, la connexion et la lecture de la documentation sans
+     * jeton.
      * Les routes métier protégées exigent un jeton Bearer valide.
      *
-     * @param http configuration de la sécurité HTTP
+     * @param http       configuration de la sécurité HTTP
      * @param jwtService service de vérification des jetons
      * @return chaîne de filtres de sécurité de l’API
      * @throws Exception si la construction de la chaîne échoue
@@ -49,7 +50,8 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         // Swagger UI charge ses ressources et la description OpenAPI sans jeton.
                         .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**",
-                                "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
+                                "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml")
+                        .permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), AnonymousAuthenticationFilter.class);
 

@@ -45,7 +45,9 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    /** Place l’identifiant du compte authentifié dans le contexte Spring Security. */
+    /**
+     * Place l’identifiant du compte authentifié dans le contexte Spring Security.
+     */
     private void authenticate(String token) {
         try {
             Integer userId = jwtService.extractUserId(token);
