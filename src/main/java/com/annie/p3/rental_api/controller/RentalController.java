@@ -85,8 +85,9 @@ public class RentalController {
 	@ApiResponse(responseCode = "500", description = "Erreur d’accès à la base de données", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@GetMapping
 	public Map<String, List<RentalResponse>> listRentals() {
+		log.info("Entrée dans RentalController.listRentals");
 		List<RentalResponse> rentals = rentalService.findAll();
-		log.debug("Rentals listed (count={})", rentals.size());
+		log.debug("Annonces listées (nombre={})", rentals.size());
 		return Map.of("rentals", rentals);
 	}
 
@@ -104,8 +105,9 @@ public class RentalController {
 	@ApiResponse(responseCode = "500", description = "Erreur d’accès à la base de données", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@GetMapping("/{id}")
 	public ResponseEntity<RentalResponse> getOne(@PathVariable("id") Integer id) {
+		log.info("Entrée dans RentalController.getOne");
 		RentalResponse rental = rentalService.findById(id);
-		log.debug("Rental retrieved (id={})", id);
+		log.debug("Annonce récupérée (id={})", id);
 		return ResponseEntity.ok(rental);
 	}
 
@@ -125,9 +127,11 @@ public class RentalController {
 	@PostMapping
 	public ResponseEntity<ApiMessageResponse> create(@Valid @RequestBody RentalCreateRequest request,
 			@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
+		log.info("Entrée dans RentalController.create");
+		log.debug("Traitement de la création d’annonce en JSON (ownerId={})", userId);
 
 		Integer id = rentalService.create(request, userId);
-		log.info("Rental created (id={})", id);
+		log.debug("Annonce créée (id={})", id);
 		return rentalCreated(id);
 	}
 
@@ -141,6 +145,8 @@ public class RentalController {
 	 */
 	@InitBinder({ "rentalCreateForm", "rentalUpdateForm" })
 	void bindRentalForms(WebDataBinder binder) {
+		log.info("Entrée dans RentalController.bindRentalForms");
+		log.debug("Configuration de la liaison des données pour les formulaires multipart (formulaire={})", binder.getObjectName());
 		binder.setDeclarativeBinding(true);
 	}
 
@@ -161,6 +167,8 @@ public class RentalController {
 	public ResponseEntity<ApiMessageResponse> createMultipart(
 			@Valid @ModelAttribute("rentalCreateForm") RentalCreateRequest.Form form,
 			@RequestParam("picture") MultipartFile picture, @AuthenticationPrincipal Integer userId) {
+		log.info("Entrée dans RentalController.createMultipart");
+		log.debug("Création d’annonce en multipart (ownerId={})", userId);
 		String filename = pictureStorage.store(picture);
 		
 		// Url de l'image sera conservée en base
@@ -175,6 +183,7 @@ public class RentalController {
 		} catch (RuntimeException exception) {
 			// Suppression de l'image si la création en base échoue.
 			pictureStorage.discard(filename, exception);
+			log.debug("Suppression de l'image (filename={})", filename);
 			throw exception;
 		}
 		return rentalCreated(id);
@@ -189,6 +198,8 @@ public class RentalController {
 	 */
 	@GetMapping("/pictures/{filename}")
 	public ResponseEntity<Resource> getPicture(@PathVariable("filename") String filename) {
+		log.info("Entrée dans RentalController.getPicture");
+		log.debug("Recherche d'une image stockée (filename={})", filename);
 		return pictureStorage.find(filename)
 				.map(picture -> ResponseEntity.ok().contentType(picture.mediaType()).body(picture.resource()))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -201,6 +212,8 @@ public class RentalController {
 	 * @return réponse HTTP 201 avec le message de confirmation et l’URI de l’annonce dans {@code Location}
 	 */
 	private ResponseEntity<ApiMessageResponse> rentalCreated(Integer id) {
+		log.info("Entrée dans RentalController.rentalCreated");
+		log.debug("Réponse commune de création JSON/multipart (id={})", id);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();
 		return ResponseEntity.created(location).body(new ApiMessageResponse("Rental created !"));
 	}
@@ -226,9 +239,11 @@ public class RentalController {
 	public ResponseEntity<ApiMessageResponse> update(@PathVariable("id") Integer id,
 			@Valid @RequestBody RentalUpdateRequest request,
 			@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
+		log.info("Entrée dans RentalController.update");
+		log.debug("Mise à jour de l’annonce (id={}, ownerId={})", id, userId);
 
 		rentalService.update(id, request, userId);
-		log.info("Rental updated (id={})", id);
+		log.debug("Annonce mise à jour (id={})", id);
 		return ResponseEntity.ok(new ApiMessageResponse("Rental updated !"));
 	}
 
@@ -246,6 +261,8 @@ public class RentalController {
 	public ResponseEntity<ApiMessageResponse> updateMultipart(@PathVariable("id") Integer id,
 			@Valid @ModelAttribute("rentalUpdateForm") RentalUpdateRequest form,
 			@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
+		log.info("Entrée dans RentalController.updateMultipart");
+		log.debug("Modification d’annonce en multipart (id={})", id);
 		return update(id, form, userId);
 	}
 }

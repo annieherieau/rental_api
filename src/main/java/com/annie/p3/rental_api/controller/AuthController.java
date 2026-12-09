@@ -29,7 +29,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
@@ -85,8 +84,9 @@ public class AuthController {
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@PostMapping("/register")
 	public ResponseEntity<TokenResponse> register(@Valid @RequestBody RegisterRequest request) {
+		log.info("Entrée dans AuthController.register");
 		Integer id = authService.register(request);
-		log.info("Account created (id={})", id);
+		log.debug("Compte créé (id={})", id);
 
 		// Construit l’URI du compte créé
 		URI location = ServletUriComponentsBuilder.fromPath("/api/auth/me").build().toUri();
@@ -111,9 +111,10 @@ public class AuthController {
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@PostMapping("/login")
 	public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
+		log.info("Entrée dans AuthController.login");
 		Integer id = authService.login(request);
 		TokenResponse response = new TokenResponse(jwtService.generateToken(id));
-		log.debug("Login succeeded (id={})", id);
+		log.debug("Connexion réussie (id={})", id);
 		return ResponseEntity.ok(response);
 	}
 
@@ -135,6 +136,8 @@ public class AuthController {
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@GetMapping("/me")
 	public ResponseEntity<UserResponse> me(@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
+		log.info("Entrée dans AuthController.me");
+		log.debug("Recherche du profil courant (userId={})", userId);
 		return ResponseEntity.ok(userService.profile(userId));
 	}
 }

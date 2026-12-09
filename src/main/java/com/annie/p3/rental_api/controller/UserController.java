@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Expose les routes REST de l'utilisateur
@@ -24,6 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/user")
+@Slf4j
 public class UserController {
 	
 	/**
@@ -57,6 +59,8 @@ public class UserController {
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiMessageResponse.class)))
 	@GetMapping("/{id}")
 	public ResponseEntity<UserResponse> getUser(@PathVariable("id") Integer id) {
+		log.info("Entrée dans UserController.getUser");
+		log.debug("Recherche du profil (userId={})", id);
 		return ResponseEntity.ok(userService.profile(id));
 	}
 }

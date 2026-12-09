@@ -41,6 +41,8 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(DataAccessException.class)
 	public ResponseEntity<ApiMessageResponse> handleDataAccess(DataAccessException exception) {
+		log.info("Entrée dans ApiExceptionHandler.handleDataAccess");
+		log.debug("Réponse HTTP 500 suite à une erreur de base de données");
 		// Les messages du pilote peuvent contenir des valeurs issues de la requête.
 		log.error("Database operation failed (type={}, cause={}, trace={})",
 				exception.getClass().getSimpleName(), exception.getMostSpecificCause().getClass().getSimpleName(),
@@ -58,6 +60,8 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler({ MethodArgumentNotValidException.class, HttpMessageNotReadableException.class })
 	public ResponseEntity<ApiMessageResponse> handleValidationError(Exception exception) {
+		log.info("Entrée dans ApiExceptionHandler.handleValidationError");
+		log.debug("Rejet du corps de requête invalide (type={})", exception.getClass().getSimpleName());
 
 		String message = "Invalid request body";
 
@@ -82,8 +86,11 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(MissingServletRequestPartException.class)
 	public ResponseEntity<ApiMessageResponse> handleMissingPicture(MissingServletRequestPartException exception) {
+		log.info("Entrée dans ApiExceptionHandler.handleMissingPicture");
+		String message = "Missing required multipart part";
+		log.debug("Partie multipart obligatoire manquante");
 		return ResponseEntity.badRequest()
-				.body(new ApiMessageResponse("Missing required multipart part: " + exception.getRequestPartName()));
+				.body(new ApiMessageResponse(message + ": " + exception.getRequestPartName()));
 	}
 
 	/**
@@ -94,10 +101,13 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(MaxUploadSizeExceededException.class)
 	public ResponseEntity<ApiMessageResponse> handleUploadTooLarge(MaxUploadSizeExceededException exception) {
+		log.info("Entrée dans ApiExceptionHandler.handleUploadTooLarge");
+		String message = "Multipart upload exceeds the allowed size";
+		log.debug("La taille de l’envoi multipart dépasse la limite autorisée");
 		return ResponseEntity.status(exception.getStatusCode())
-				.body(new ApiMessageResponse("Multipart upload exceeds the allowed size"));
+				.body(new ApiMessageResponse(message));
 	}
-	
+
 	/**
 	 * Renvoie une réponse HTTP 404 si une annonce n'existe pas
 	 *
@@ -106,6 +116,8 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(RentalNotFoundException.class)
 	public ResponseEntity<ApiMessageResponse> handleRentalNotFound(RentalNotFoundException exception) {
+		log.info("Entrée dans ApiExceptionHandler.handleRentalNotFound");
+		log.debug("Annonce introuvable");
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiMessageResponse(exception.getMessage()));
 	}
 
@@ -117,6 +129,8 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(UserNotFoundException.class)
 	public ResponseEntity<ApiMessageResponse> handleUserNotFound(UserNotFoundException exception) {
+		log.info("Entrée dans ApiExceptionHandler.handleUserNotFound");
+		log.debug("Utilisateur introuvable");
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiMessageResponse(exception.getMessage()));
 	}
 
@@ -128,7 +142,8 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(AuthException.class)
 	public ResponseEntity<ApiMessageResponse> handleAuth(AuthException exception) {
-		log.debug("Login denied");
+		log.info("Entrée dans ApiExceptionHandler.handleAuth");
+		log.debug("Connexion refusée");
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiMessageResponse(exception.getMessage()));
 	}
 
@@ -140,6 +155,8 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(EmailAlreadyExistsException.class)
 	public ResponseEntity<ApiMessageResponse> handleEmailAlreadyExists(EmailAlreadyExistsException exception) {
+		log.info("Entrée dans ApiExceptionHandler.handleEmailAlreadyExists");
+		log.debug("Compte déjà existant");
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiMessageResponse(exception.getMessage()));
 	}
 
@@ -151,18 +168,22 @@ public class ApiExceptionHandler {
 	 */
 	@ExceptionHandler(OwnerNotFoundException.class)
 	public ResponseEntity<ApiMessageResponse> handleOwnerNotFound(OwnerNotFoundException exception) {
+		log.info("Entrée dans ApiExceptionHandler.handleOwnerNotFound");
+		log.debug("Propriétaire de l’annonce introuvable");
 		return ResponseEntity.badRequest().body(new ApiMessageResponse(exception.getMessage()));
 	}
 
 	/**
-	 * Renvoie une réponse HTTP 403 si l'utilisateur connecté n'est pas le propriétaire
+	 * Renvoie une réponse HTTP 403 si l'utilisateur connecté n'est pas le
+	 * propriétaire
 	 *
 	 * @param exception erreur signalant une modification refusée
 	 * @return réponse HTTP 403 avec le message d’erreur
 	 */
 	@ExceptionHandler(RentalAccessDeniedException.class)
 	public ResponseEntity<ApiMessageResponse> handleRentalAccessDenied(RentalAccessDeniedException exception) {
-		log.debug("Rental update denied");
+		log.info("Entrée dans ApiExceptionHandler.handleRentalAccessDenied");
+		log.debug("Modification de l’annonce refusée");
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiMessageResponse(exception.getMessage()));
 	}
 }

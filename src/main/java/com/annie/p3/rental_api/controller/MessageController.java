@@ -75,9 +75,11 @@ public class MessageController {
 	@PostMapping
 	public ResponseEntity<ApiMessageResponse> send(@Valid @RequestBody MessageCreateRequest request,
 			@Parameter(hidden = true) @AuthenticationPrincipal Integer userId) {
+		log.info("Entrée dans MessageController.send");
+		log.debug("Traitement de l’envoi du message (userId={})", userId);
 
 		Integer id = messageService.send(request, userId);
-		log.info("Message saved (id={})", id);
+		log.debug("Message enregistré (id={})", id);
 
 		// Uri du message créé
 		URI location = ServletUriComponentsBuilder.fromCurrentRequestUri().path("/{id}").buildAndExpand(id).toUri();
