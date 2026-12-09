@@ -15,9 +15,12 @@ import com.annie.p3.rental_api.repository.MessageRepository;
 import com.annie.p3.rental_api.repository.RentalRepository;
 import com.annie.p3.rental_api.repository.UserRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
 /** Enregistre les messages envoyés par les utilisateurs sur les annonces. */
 @Service
 @Transactional
+@Slf4j
 public class MessageService {
 
 	/** Repository utilisé pour gérer message sur les annonce. */
@@ -59,6 +62,9 @@ public class MessageService {
 	 * @throws RentalNotFoundException si l'annonce est introuvable
 	 */
 	public Integer send(MessageCreateRequest request, Integer userId) {
+		log.info("Entrée dans MessageService.send");
+		log.debug("Envoi d'un message sur une annonce");
+		log.debug("Recherche de l’annonce (rentalId={})", request.rentalId());
 
 		// recherche de l'annonce
 		Integer rentalId = request.rentalId();
@@ -66,6 +72,7 @@ public class MessageService {
 				.orElseThrow(() -> new RentalNotFoundException(rentalId));
 
 		// création de l'entité et association avec l'utilisateur
+		log.debug("Recherche de l'auteur de l’annonce (authorId={})", userId);
 		UserEntity author = userRepository.getReferenceById(userId);
 
 		return Optional.of(request)

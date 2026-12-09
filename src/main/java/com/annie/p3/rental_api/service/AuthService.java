@@ -14,12 +14,15 @@ import com.annie.p3.rental_api.exception.EmailAlreadyExistsException;
 import com.annie.p3.rental_api.mapper.UserMapper;
 import com.annie.p3.rental_api.repository.UserRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * Gère l’inscription et vérifie les identifiants de connexion.
  * Délègue les conversions à {@link UserMapper}.
  */
 @Service
 @Transactional
+@Slf4j
 public class AuthService {
 
 	/**
@@ -59,11 +62,15 @@ public class AuthService {
 	 * @throws EmailAlreadyExistsException si l'email existe déjà
 	 */
 	public Integer register(RegisterRequest request) {
+		log.info("Entrée dans AuthService.register");
+		log.debug("Inscription d'un nouvel utilisateur");
+		log.debug("Vérification de l'existance de l'email");
 		// si l'email existe déjà
 		if (userRepository.existsByEmail(request.email())) {
+			log.debug("Echec de l'inscription");
 			throw new EmailAlreadyExistsException();
 		}
-
+		log.debug("Enregistrement de l'utilisateur en base de données");
 		return Optional.of(request)
 				// création de l'entité
 				.map(userMapper::toEntity)
@@ -89,6 +96,8 @@ public class AuthService {
 	 * @throws AuthException si les identifiants sont incorrect
 	 */
 	public Integer login(LoginRequest request) {
+		log.info("Entrée dans AuthService.login");
+		log.debug("Recherche du compte pour l’authentification");
 
 		return userRepository.findPasswordByEmail(request.email())
 				.filter(credentials -> isValidPassword(request.password(), credentials.getPassword()))
@@ -103,6 +112,8 @@ public class AuthService {
 	 * @return hash du mot de passe
 	 */
 	private String hashPassword(String password) {
+		log.info("Entrée dans AuthService.hashPassword");
+		log.debug("Encodage du mot de passe du compte");
 		return passwordEncoder.encode(password);
 	}
 
@@ -114,6 +125,8 @@ public class AuthService {
 	 * @return {@code true} si le mot de passe correspond
 	 */
 	private boolean isValidPassword(String rawPassword, String storedPassword) {
+		log.info("Entrée dans AuthService.isValidPassword");
+		log.debug("Comparaison des identifiants");
 		return passwordEncoder.matches(rawPassword, storedPassword);
 	}
 

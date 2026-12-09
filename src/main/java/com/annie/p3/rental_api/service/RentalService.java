@@ -19,12 +19,15 @@ import com.annie.p3.rental_api.mapper.RentalMapper;
 import com.annie.p3.rental_api.repository.RentalRepository;
 import com.annie.p3.rental_api.repository.UserRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * Gère les annonces de location et délègue leur conversion à
  * {@link RentalMapper}.
  */
 @Service
 @Transactional
+@Slf4j
 public class RentalService {
 
 	/**
@@ -60,6 +63,8 @@ public class RentalService {
 	 */
 	@Transactional(readOnly = true)
 	public List<RentalResponse> findAll() {
+		log.info("Entrée dans RentalService.findAll");
+		log.debug("Chargement des annonces");
 		return rentalMapper.toResponses(rentalRepository.findAll());
 	}
 
@@ -72,6 +77,8 @@ public class RentalService {
 	 */
 	@Transactional(readOnly = true)
 	public RentalResponse findById(Integer id) {
+		log.info("Entrée dans RentalService.findById");
+		log.debug("Recherche de l’annonce (id={})", id);
 		return rentalRepository.findById(id)
 				.map(rentalMapper::toResponse)
 				.orElseThrow(() -> new RentalNotFoundException(id));
@@ -86,6 +93,8 @@ public class RentalService {
 	 * @throws OwnerNotFoundException si le propriétaire est introuvable
 	 */
 	public Integer create(RentalCreateRequest request, Integer ownerId) {
+		log.info("Entrée dans RentalService.create");
+		log.debug("Vérification de l’existence du propriétaire (ownerId={})", ownerId);
 
 		// recherche du propriétaire (utilisateur authentifié)
 		if (!userRepository.existsById(ownerId)) {
@@ -94,7 +103,7 @@ public class RentalService {
 
 		// création de l'entité et association avec le propriétaire
 		UserEntity owner = userRepository.getReferenceById(ownerId);
-
+		log.debug("Enregistrement de l'annonce", ownerId);
 		return Optional.of(request)
 				.map(rentalRequest -> rentalMapper.toEntity(rentalRequest, owner))
 				.map(rentalRepository::save)
@@ -116,13 +125,18 @@ public class RentalService {
 	 *                                 propriétaire
 	 */
 	@Transactional
-	public void update(Integer id, RentalUpdateRequest request, Integer ownerId) {
+	public void update(Integer id, RentalUpdateRequest request, Integer userId) {
+		log.info("Entrée dans RentalService.update");
 
+		log.debug("Recherche de l’annonce (id={})", id);
 		RentalEntity rental = rentalRepository.findById(id)
 				.orElseThrow(() -> new RentalNotFoundException(id));
 
 		// Vérifie le owner
-		if (!Objects.equals(ownerId, rental.getOwner().getId())) {
+		Integer ownerId = rental.getOwner().getId();
+		log.debug("Vérification du propriétaire de l’annonce (ownerId={})", ownerId);
+		if (!Objects.equals(userId, ownerId)) {
+			log.debug("L'utilisateur courant n'est pas le propriétaire de l'annonce");
 			throw new RentalAccessDeniedException(
 					"You do not have permission to update this rental.");
 		}

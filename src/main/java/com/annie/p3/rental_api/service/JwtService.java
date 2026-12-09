@@ -16,8 +16,11 @@ import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
+import lombok.extern.slf4j.Slf4j;
+
 /** Signe les jetons JWT et vérifie leur validité. */
 @Service
+@Slf4j
 public class JwtService {
 
     private final SecretKey signingKey;
@@ -51,6 +54,8 @@ public class JwtService {
      * @return jeton JWT signé
      */
     public String generateToken(Integer userId) {
+        log.info("Entrée dans JwtService.generateToken");
+        log.debug("Génération des claims du JWT (userId={})", userId);
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(userId.toString())
@@ -69,6 +74,8 @@ public class JwtService {
      * @throws io.jsonwebtoken.JwtException si le jeton est invalide ou expiré
      */
     public Integer extractUserId(String token) {
+        log.info("Entrée dans JwtService.extractUserId");
+        log.debug("Lecture des claims du JWT");
         Claims claims = parser.parseSignedClaims(token).getPayload();
         if (claims.getExpiration() == null) {
             throw new MalformedJwtException("Missing token expiration");

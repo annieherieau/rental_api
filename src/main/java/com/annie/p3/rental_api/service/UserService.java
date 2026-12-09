@@ -46,10 +46,11 @@ public class UserService {
 	 */
 	@Transactional(readOnly = true)
 	public UserResponse profile(Integer userId) {
+		log.info("Entrée dans UserService.profile");
 		UserEntity user = userRepository.findById(userId)
 				.orElseThrow(() -> new UserNotFoundException(userId));
 		UserResponse response = userMapper.toResponse(user);
-		log.debug("User profile retrieved (id={})", userId);
+		log.debug("Profil utilisateur (id={})", userId);
 		return response;
 	}
 
