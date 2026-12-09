@@ -59,7 +59,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
         } catch (JwtException | IllegalArgumentException exception) {
             // La requête reste anonyme et sera refusée si la route est protégée.
             SecurityContextHolder.clearContext();
-            log.debug("JWT authentication skipped (cause={})", exception.getClass().getSimpleName());
+            log.debug("Authentification JWT ignorée (cause={})", exception.getClass().getSimpleName());
         }
     }
 }
