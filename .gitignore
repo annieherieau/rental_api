@@ -35,3 +35,12 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### MacOS ###
+.DS_Store
+
+### Variables d'environnement ###
+.env
+
+### Images téléversées pour les annonces ###
+/rental-pictures/
