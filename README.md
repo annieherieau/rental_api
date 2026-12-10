@@ -53,11 +53,17 @@ Pour générer une clé locale avec OpenSSL, exécuter `openssl rand -base64 32`
 
 Sous Windows, utiliser `gradlew.bat bootRun`. L’API écoute par défaut sur `http://localhost:8080`, avec des routes sous `/api`. Un appel à `GET /api/rentals` sans jeton doit renvoyer `401 Unauthorized`.
 
-## Consulter Swagger UI
+## Consulter la documentation avec Swagger UI
 
-Une fois l’application démarrée avec `./gradlew bootRun`, ouvre [Swagger UI](http://localhost:8080/swagger-ui.html). Springdoc génère la documentation au démarrage de l’API. L’interface et la [description OpenAPI au format JSON](http://localhost:8080/v3/api-docs) sont accessibles sans jeton.
+Après le démarrage de l’application, ouvrir [Swagger UI](http://localhost:8080/swagger-ui.html). Springdoc génère la documentation de l’API au démarrage. Swagger UI et la [description OpenAPI au format JSON](http://localhost:8080/v3/api-docs) sont accessibles sans authentification.
 
-Pour essayer une route protégée depuis Swagger UI, exécute `POST /api/auth/login` avec **Try it out**, puis **Execute**. Copie la valeur du champ `token` dans **Authorize** et valide. Colle uniquement le jeton, car Swagger UI ajoute le préfixe `Bearer`. Tu peux ensuite essayer une route comme `GET /api/rentals`.
+Pour tester une route protégée, créer un compte de test avec `POST /api/auth/register` ou se connecter avec `POST /api/auth/login` si un compte de test existe déjà. Copier la valeur du champ `token` de la réponse dans **Authorize**, sans le préfixe `Bearer`. Exécuter ensuite une route protégée, par exemple `GET /api/rentals`.
+
+## Tester l’API avec Postman
+
+Importer la [collection Postman](postman/P3_rental_api.postman_collection.json) avec **Import**. Dans l’onglet **Variables** de la collection, vérifier que `base_url` pointe vers `http://localhost:8080` pour une exécution locale. Avant d’envoyer une requête, renseigner les variables qu’elle utilise et que les scripts de la collection ne renseignent pas automatiquement.
+
+ Pour tester une route protégée, créer un compte de test avec `POST /api/auth/register` si nécessaire, puis exécuter `POST /api/auth/login` avec les identifiants de ce compte. Le script de connexion enregistre le jeton dans la variable `rental_jwt`, utilisée par les requêtes protégées.
 
 ## Authentification et routes
 
